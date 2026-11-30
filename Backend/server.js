@@ -30,7 +30,7 @@ app.set("io", io);
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);
 });
-server.listen(PORT, () => {
+server.listen(PORT,"0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
 //---------------------------------------------------

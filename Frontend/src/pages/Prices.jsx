@@ -55,7 +55,7 @@ export default function Prices() {
   const fetchPrices = async () => {
     setIsRefreshing(true);
     try {
-      const res = await axios.get("http://localhost:5000/api/prices");
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/prices`);
       if (res.data.success) {
         const fetchedPrices = res.data.data.prices;
         const merged = fetchedPrices.map(fp => {
