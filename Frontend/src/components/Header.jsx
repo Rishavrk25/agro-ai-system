@@ -1,27 +1,47 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/Button";
-import { Menu, X, Wheat, Phone, TrendingUp, ChevronRight } from "lucide-react";
+import {
+  Home as HomeIcon,
+  MapPin,
+  TrendingUp,
+  CloudSun,
+  Phone,
+  Volume2,
+  Menu,
+  X,
+} from "lucide-react";
+import { AgroMandiLogoIcon } from "@/components/CropIcons";
+import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const { lang, setLang, t, speakText } = useLanguage();
 
   const navLinks = [
-    { to: "/", label: "Home" },
-    { to: "/find-mandi", label: "Find Mandi" },
-    { to: "/prices", label: "Market Prices" },
-    { to: "/weather", label: "Weather" },
+    { to: "/", native: t.navHome, english: "Home", icon: HomeIcon },
+    { to: "/find-mandi", native: t.navFindMandi, english: "Find Mandi", icon: MapPin },
+    { to: "/prices", native: t.navPrices, english: "Market Prices", icon: TrendingUp },
+    { to: "/weather", native: t.navWeather, english: "Weather", icon: CloudSun },
   ];
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => {
+    if (path === "/") return location.pathname === "/";
+    return location.pathname.startsWith(path);
+  };
+
+  const handleHeaderSpeak = () => {
+    const path = location.pathname;
+    if (path.startsWith("/find-mandi")) {
+      speakText(`${t.findMandiBanner}. ${t.stepLocation}, ${t.stepCrop}, ${t.stepTransport}`);
+    } else if (path.startsWith("/prices")) {
+      speakText(`${t.pricesBanner}. ${t.topGainers}, ${t.topLosers}, ${t.allPrices}`);
+    } else if (path.startsWith("/weather")) {
+      speakText(`${t.weatherBanner}. ${t.forecast7Days}, ${t.farmingAdvisory}`);
+    } else {
+      speakText(`${t.heroTitle}. ${t.heroSubtitle}`);
+    }
+  };
 
   return (
     <header
@@ -30,246 +50,314 @@ export function Header() {
         top: 0,
         zIndex: 50,
         width: "100%",
-        transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-        background: scrolled
-          ? "rgba(255, 255, 255, 0.92)"
-          : "rgba(255, 255, 255, 0.75)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderBottom: scrolled
-          ? "1px solid rgba(22, 163, 74, 0.15)"
-          : "1px solid rgba(22, 163, 74, 0.08)",
-        boxShadow: scrolled
-          ? "0 4px 30px rgba(22, 163, 74, 0.08), 0 1px 0 rgba(22, 163, 74, 0.12)"
-          : "none",
+        background: "#ffffff",
+        borderBottom: "1px solid #e5e0d4",
+        boxShadow: "0 2px 10px rgba(0, 0, 0, 0.04)",
       }}
     >
       <style>{`
-        .desktop-nav { display: none !important; }
-        .mobile-menu-btn { display: flex !important; }
-        .mobile-menu-dropdown { display: block !important; }
-        @media (min-width: 768px) {
-          .desktop-nav { display: flex !important; }
-          .mobile-menu-btn { display: none !important; }
-          .mobile-menu-dropdown { display: none !important; }
+        .agro-desktop-nav { display: none !important; }
+        .agro-mobile-btn { display: flex !important; }
+        @media (min-width: 960px) {
+          .agro-desktop-nav { display: flex !important; }
+          .agro-mobile-btn { display: none !important; }
         }
       `}</style>
-      <div className="container mx-auto px-4" style={{ display: "flex", height: "68px", alignItems: "center", justifyContent: "space-between" }}>
+
+      <div
+        className="container"
+        style={{
+          display: "flex",
+          height: "74px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+        }}
+      >
         {/* Logo */}
-        <Link to="/" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none" }}>
+        <Link
+          to="/"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            textDecoration: "none",
+            flexShrink: 0,
+          }}
+        >
           <div
             style={{
-              width: "42px",
-              height: "42px",
-              borderRadius: "12px",
-              background: "linear-gradient(135deg, #15803d, #16a34a, #22c55e)",
+              width: "44px",
+              height: "44px",
+              borderRadius: "10px",
+              background: "linear-gradient(180deg, #1f7330 0%, #155523 100%)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 4px 14px rgba(22, 163, 74, 0.35)",
-              transition: "transform 0.2s ease, box-shadow 0.2s ease",
-              flexShrink: 0,
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.transform = "scale(1.08) rotate(-5deg)";
-              e.currentTarget.style.boxShadow = "0 6px 20px rgba(22, 163, 74, 0.5)";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.transform = "scale(1) rotate(0deg)";
-              e.currentTarget.style.boxShadow = "0 4px 14px rgba(22, 163, 74, 0.35)";
+              boxShadow: "0 3px 10px rgba(21, 85, 35, 0.25)",
             }}
           >
-            <Wheat style={{ width: "22px", height: "22px", color: "white" }} />
+            <AgroMandiLogoIcon size={28} />
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: "18px", fontWeight: 800, color: "#0f1f0f", lineHeight: 1.1, letterSpacing: "-0.03em" }}>
-              Agro<span style={{ color: "#16a34a" }}>Mandi</span>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
+            <span
+              style={{
+                fontSize: "19px",
+                fontWeight: 800,
+                color: "#1b652a",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              AgroMandi
             </span>
-            <span style={{ fontSize: "10px", color: "#5a6e5a", fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-              Smart Farming
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: 600,
+                color: "#374151",
+                fontFamily: "'Noto Sans Devanagari', sans-serif",
+              }}
+            >
+              {t.brandSub}
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <nav style={{ alignItems: "center", gap: "4px" }} className="desktop-nav">
-          {navLinks.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              style={{
-                padding: "8px 16px",
-                borderRadius: "10px",
-                fontSize: "14px",
-                fontWeight: isActive(link.to) ? 600 : 500,
-                color: isActive(link.to) ? "#16a34a" : "#374151",
-                background: isActive(link.to) ? "rgba(22, 163, 74, 0.08)" : "transparent",
-                textDecoration: "none",
-                transition: "all 0.2s ease",
-                position: "relative",
-              }}
-              onMouseEnter={e => {
-                if (!isActive(link.to)) {
-                  e.currentTarget.style.color = "#16a34a";
-                  e.currentTarget.style.background = "rgba(22, 163, 74, 0.06)";
-                }
-              }}
-              onMouseLeave={e => {
-                if (!isActive(link.to)) {
-                  e.currentTarget.style.color = "#374151";
-                  e.currentTarget.style.background = "transparent";
-                }
-              }}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav
+          className="agro-desktop-nav"
+          style={{ alignItems: "center", gap: "8px" }}
+        >
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: active ? "8px 16px" : "8px 12px",
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  background: active
+                    ? "linear-gradient(180deg, #217833 0%, #165924 100%)"
+                    : "transparent",
+                  color: active ? "#ffffff" : "#1f2937",
+                  boxShadow: active ? "0 4px 12px rgba(22, 89, 36, 0.35)" : "none",
+                  transition: "all 0.18s ease",
+                }}
+              >
+                <Icon
+                  style={{
+                    width: "18px",
+                    height: "18px",
+                    color: active ? "#ffffff" : "#111827",
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
+                  <span style={{ fontSize: "13.5px", fontWeight: 700, whiteSpace: "nowrap" }}>
+                    {link.native}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      fontWeight: 500,
+                      color: active ? "rgba(255,255,255,0.88)" : "#4b5563",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {link.english}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* CTA Buttons */}
-        <div style={{ alignItems: "center", gap: "10px" }} className="desktop-nav">
-          <button
+        {/* Right Controls */}
+        <div
+          className="agro-desktop-nav"
+          style={{ alignItems: "center", gap: "14px", flexShrink: 0 }}
+        >
+          <select
+            aria-label="Select Language"
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "8px 16px",
+              height: "38px",
+              padding: "0 12px",
               borderRadius: "10px",
-              border: "1.5px solid #d1fae5",
-              background: "white",
-              fontSize: "14px",
-              fontWeight: 500,
-              color: "#374151",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.borderColor = "#86efac";
-              e.currentTarget.style.color = "#16a34a";
-              e.currentTarget.style.background = "#f0fdf4";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.borderColor = "#d1fae5";
-              e.currentTarget.style.color = "#374151";
-              e.currentTarget.style.background = "white";
-            }}
-          >
-            <Phone style={{ width: "14px", height: "14px" }} />
-            Helpline
-          </button>
-
-          <Link
-            to="/find-mandi"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "9px 20px",
-              borderRadius: "10px",
-              background: "linear-gradient(135deg, #15803d, #16a34a)",
-              color: "white",
-              fontSize: "14px",
+              border: "1px solid #d6d1c4",
+              background: "#ffffff",
+              fontSize: "13px",
               fontWeight: 600,
-              textDecoration: "none",
-              boxShadow: "0 4px 12px rgba(22, 163, 74, 0.3)",
-              transition: "all 0.2s ease",
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.transform = "translateY(-1px)";
-              e.currentTarget.style.boxShadow = "0 6px 18px rgba(22, 163, 74, 0.4)";
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 12px rgba(22, 163, 74, 0.3)";
+              color: "#1f2937",
+              cursor: "pointer",
+              outline: "none",
             }}
           >
-            Get Started
-            <ChevronRight style={{ width: "14px", height: "14px" }} />
-          </Link>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+
+          <a
+            href="tel:1800000000"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              textDecoration: "none",
+              color: "#111827",
+            }}
+          >
+            <Phone style={{ width: "18px", height: "18px", color: "#111827" }} />
+            <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
+              <span style={{ fontSize: "11px", fontWeight: 600, color: "#4b5563" }}>
+                {t.helpline}
+              </span>
+              <span style={{ fontSize: "13.5px", fontWeight: 800, color: "#111827" }}>
+                1800-XXX-XXXX
+              </span>
+            </div>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleHeaderSpeak}
+            aria-label="Read page aloud"
+            title="Read aloud"
+            style={{
+              width: "42px",
+              height: "42px",
+              borderRadius: "10px",
+              border: "1px solid #eab308",
+              background: "#facc15",
+              color: "#111827",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              boxShadow: "0 3px 8px rgba(234, 179, 8, 0.28)",
+            }}
+          >
+            <Volume2 style={{ width: "20px", height: "20px" }} />
+          </button>
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "40px",
-            height: "40px",
-            borderRadius: "10px",
-            border: "1.5px solid #d1fae5",
-            background: "white",
-            cursor: "pointer",
-            transition: "all 0.2s ease",
-          }}
-          className="mobile-menu-btn"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileMenuOpen ? <X style={{ width: "18px", height: "18px", color: "#16a34a" }} /> : <Menu style={{ width: "18px", height: "18px", color: "#374151" }} />}
-        </button>
+        {/* Mobile Controls */}
+        <div className="agro-mobile-btn" style={{ alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            onClick={handleHeaderSpeak}
+            aria-label="Read aloud"
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "10px",
+              border: "1px solid #eab308",
+              background: "#facc15",
+              color: "#111827",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            <Volume2 style={{ width: "18px", height: "18px" }} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle Menu"
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "10px",
+              border: "1px solid #d6d1c4",
+              background: "#faf7ef",
+              color: "#111827",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div
           style={{
-            borderTop: "1px solid rgba(22, 163, 74, 0.1)",
-            background: "rgba(255, 255, 255, 0.98)",
-            backdropFilter: "blur(20px)",
-            padding: "16px",
-            animation: "fadeInDown 0.25s ease",
+            background: "#ffffff",
+            borderTop: "1px solid #e5e0d4",
+            padding: "14px 16px 18px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
           }}
-          className="mobile-menu-dropdown"
         >
-          <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-            {navLinks.map((link) => (
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(link.to);
+            return (
               <Link
                 key={link.to}
                 to={link.to}
-                style={{
-                  padding: "12px 16px",
-                  borderRadius: "10px",
-                  fontSize: "15px",
-                  fontWeight: isActive(link.to) ? 600 : 500,
-                  color: isActive(link.to) ? "#16a34a" : "#374151",
-                  background: isActive(link.to) ? "rgba(22, 163, 74, 0.08)" : "transparent",
-                  textDecoration: "none",
-                  transition: "all 0.2s ease",
-                }}
                 onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px", borderTop: "1px solid #d1fae5", paddingTop: "16px" }}>
-              <Link
-                to="/find-mandi"
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  padding: "12px",
+                  gap: "10px",
+                  padding: "10px 14px",
                   borderRadius: "10px",
-                  background: "linear-gradient(135deg, #15803d, #16a34a)",
-                  color: "white",
-                  fontSize: "15px",
-                  fontWeight: 600,
                   textDecoration: "none",
-                  boxShadow: "0 4px 12px rgba(22, 163, 74, 0.3)",
+                  background: active ? "#1b652a" : "#faf7ef",
+                  color: active ? "#ffffff" : "#1f2937",
+                  fontWeight: 700,
                 }}
-                onClick={() => setMobileMenuOpen(false)}
               >
-                Get Started
-                <ChevronRight style={{ width: "16px", height: "16px" }} />
+                <Icon size={18} />
+                <span>{link.native}</span>
+                <span style={{ fontSize: "12px", opacity: 0.8 }}>({link.english})</span>
               </Link>
+            );
+          })}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", marginTop: "6px" }}>
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              style={{
+                flex: 1,
+                height: "40px",
+                padding: "0 12px",
+                borderRadius: "10px",
+                border: "1px solid #d6d1c4",
+                background: "#ffffff",
+                fontWeight: 600,
+              }}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            <div style={{ fontSize: "12px", fontWeight: 700, color: "#111827" }}>
+              📞 1800-XXX-XXXX
             </div>
-          </nav>
+          </div>
         </div>
       )}
     </header>
   );
 }
-
-export default Header;
