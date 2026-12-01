@@ -290,20 +290,41 @@ export const recommendMandi = async (req, res) => {
 // ── Confirm a mandi selection — saves the recommendation to DB ──────
 export const confirmMandi = async (req, res) => {
   try {
-    const {
-      farmerLocation,
-      commodity,
-      quantity,
-      cropQuality,
-      selectedMandi,
-      weatherRisk,
-      transportAvailability,
-      storageAvailability,
-      totalMandisEvaluated,
-    } = req.body;
+    const body = req.body || {};
+
+    // Support both structured payload and legacy flat payload
+    const farmerLocation = body.farmerLocation || (
+      body.village && body.district && body.state
+        ? {
+            village: body.village,
+            district: body.district,
+            state: body.state,
+            latitude: Number(body.latitude ?? 0),
+            longitude: Number(body.longitude ?? 0),
+          }
+        : null
+    );
+
+    const rawMandi = body.selectedMandi || (
+      body.mandiName
+        ? {
+            mandiName: body.mandiName,
+            district: body.mandiDistrict || body.district || "",
+            distanceKm: Number(body.distanceKm ?? 0),
+            modalPrice: Number(body.modalPrice ?? 0),
+            transportCost: Number(body.transportCost ?? 0),
+            netProfit: Number(body.netProfit ?? 0),
+            bestDPS: Number(body.bestDPS ?? 0),
+            decision: body.decision || "Transport Now",
+            rank: Number(body.rank ?? 1),
+          }
+        : null
+    );
+
+    const commodity = body.commodity;
 
     // Basic validation
-    if (!farmerLocation || !commodity || !selectedMandi) {
+    if (!farmerLocation || !commodity || !rawMandi || !rawMandi.mandiName) {
       return errorResponse(
         res,
         "Missing required fields",
@@ -312,16 +333,36 @@ export const confirmMandi = async (req, res) => {
       );
     }
 
+    const normalizedLocation = {
+      village: farmerLocation.village,
+      district: farmerLocation.district,
+      state: farmerLocation.state,
+      latitude: Number(farmerLocation.latitude ?? 0),
+      longitude: Number(farmerLocation.longitude ?? 0),
+    };
+
+    const normalizedMandi = {
+      ...rawMandi,
+      district: rawMandi.district || normalizedLocation.district,
+      distanceKm: Number(rawMandi.distanceKm ?? 0),
+      modalPrice: Number(rawMandi.modalPrice ?? 0),
+      transportCost: Number(rawMandi.transportCost ?? 0),
+      netProfit: Number(rawMandi.netProfit ?? 0),
+      bestDPS: Number(rawMandi.bestDPS ?? 0),
+      decision: rawMandi.decision || "Transport Now",
+      rank: Number(rawMandi.rank ?? 1),
+    };
+
     const recommendation = await Recommendation.create({
-      farmerLocation,
+      farmerLocation: normalizedLocation,
       commodity,
-      quantity,
-      cropQuality,
-      selectedMandi,
-      weatherRisk,
-      transportAvailability,
-      storageAvailability,
-      totalMandisEvaluated,
+      quantity: Number(body.quantity ?? 0),
+      cropQuality: Number(body.cropQuality ?? 1),
+      selectedMandi: normalizedMandi,
+      weatherRisk: body.weatherRisk,
+      transportAvailability: body.transportAvailability,
+      storageAvailability: body.storageAvailability,
+      totalMandisEvaluated: body.totalMandisEvaluated,
     });
 
     return successResponse(

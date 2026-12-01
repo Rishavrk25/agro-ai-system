@@ -12,32 +12,48 @@ export default function Confirm() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(null);
   const [selectedMandi, setSelectedMandi] = useState(null);
+  const [mandiMeta, setMandiMeta] = useState(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const [confirmError, setConfirmError] = useState(null);
 
   useEffect(() => {
     const storedFormData = sessionStorage.getItem("mandiFormData");
     const storedMandi = sessionStorage.getItem("selectedMandi");
+    const storedMeta = sessionStorage.getItem("mandiMeta");
     if (!storedFormData || !storedMandi) { navigate("/find-mandi"); return; }
     setFormData(JSON.parse(storedFormData));
     setSelectedMandi(JSON.parse(storedMandi));
+    if (storedMeta) setMandiMeta(JSON.parse(storedMeta));
   }, [navigate]);
 
   const handleConfirm = async () => {
     setIsConfirming(true);
+    setConfirmError(null);
     try {
       await confirmMandi({
-        village: formData.village, district: formData.district, state: formData.state,
-        commodity: formData.commodity, quantity: formData.quantity,
-        mandiName: selectedMandi.mandiName, mandiDistrict: selectedMandi.district,
-        modalPrice: selectedMandi.modalPrice, transportCost: selectedMandi.transportCost,
-        netProfit: selectedMandi.netProfit, decision: selectedMandi.decision,
+        farmerLocation: mandiMeta?.farmerLocation || {
+          village: formData.village,
+          district: formData.district,
+          state: formData.state,
+          latitude: 0,
+          longitude: 0,
+        },
+        commodity: formData.commodity,
+        quantity: Number(formData.quantity),
+        cropQuality: Number(formData.cropQuality ?? 1),
+        selectedMandi,
+        transportAvailability: formData.transportAvailability,
+        storageAvailability: formData.storageAvailability,
+        totalMandisEvaluated: mandiMeta?.totalMandisEvaluated,
       });
+      setIsConfirmed(true);
     } catch (err) {
       console.error("Error confirming mandi:", err);
+      setConfirmError(err.response?.data?.message || err.message || "Failed to confirm mandi selection");
+    } finally {
+      setIsConfirming(false);
     }
-    setIsConfirming(false);
-    setIsConfirmed(true);
   };
 
   // Loading state
@@ -359,6 +375,11 @@ export default function Confirm() {
                     )}
                   </button>
                   <p style={{ fontSize: "12px", textAlign: "center", color: "#9ca3af", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>पुष्टि करें और आगे बढ़ें</p>
+                  {confirmError && (
+                    <p style={{ fontSize: "12px", textAlign: "center", color: "#dc2626", background: "#fef2f2", padding: "8px 12px", borderRadius: "10px", margin: 0 }}>
+                      {confirmError}
+                    </p>
+                  )}
                   <div style={{ display: "flex", gap: "10px" }}>
                     {[{ icon: <Share2 style={{ width: "15px", height: "15px" }} />, label: "Share" }, { icon: <Download style={{ width: "15px", height: "15px" }} />, label: "Download" }].map((btn, i) => (
                       <button key={i} style={{

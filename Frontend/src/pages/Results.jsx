@@ -12,6 +12,7 @@ export default function Results() {
   const [formData, setFormData] = useState(null);
   const [results, setResults] = useState([]);
   const [selectedMandi, setSelectedMandi] = useState(null);
+  const [mandiMeta, setMandiMeta] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("list");
@@ -46,6 +47,10 @@ export default function Results() {
         predictedDemand: item.predictedDemand || item.predicted_demand || 0,
       }));
       setResults(mapped);
+      setMandiMeta({
+        farmerLocation: response.data?.data?.farmerLocation || null,
+        totalMandisEvaluated: response.data?.data?.totalMandisFound ?? mapped.length,
+      });
       if (mapped.length > 0) setSelectedMandi(mapped[0]);
     } catch (err) {
       console.error("Error fetching recommendations:", err);
@@ -67,6 +72,9 @@ export default function Results() {
   const handleConfirmSelection = () => {
     if (selectedMandi && formData) {
       sessionStorage.setItem("selectedMandi", JSON.stringify(selectedMandi));
+      if (mandiMeta) {
+        sessionStorage.setItem("mandiMeta", JSON.stringify(mandiMeta));
+      }
       navigate("/find-mandi/confirm");
     }
   };
