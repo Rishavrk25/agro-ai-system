@@ -19,7 +19,6 @@ import {
 import {
   AudioSpeakerButton,
   InlineSpeakPill,
-  FloatingSpeakFAB,
 } from "@/components/VoiceButtons";
 
 const defaultCurrentWeather = {
@@ -83,7 +82,7 @@ function formatDayLabels(dateString) {
 }
 
 export default function Weather() {
-  const { t, speakText } = useLanguage();
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const initialCity = searchParams.get("city");
   const [location, setLocation] = useState(initialCity || "New Delhi");
@@ -590,11 +589,6 @@ export default function Weather() {
         </section>
       </main>
 
-      <FloatingSpeakFAB
-        onInterim={(val) => setLocation(extractSpokenCity(val) || val)}
-        onTranscript={handleVoiceCity}
-        onFallbackAction={() => speakText(`${currentWeather.location}: ${currentWeather.temperature} degrees`)}
-      />
       <Footer />
     </div>
   );

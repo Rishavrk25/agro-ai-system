@@ -20,13 +20,11 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CropIllustration } from "@/components/CropIcons";
-import { AudioSpeakerButton, FloatingSpeakFAB } from "@/components/VoiceButtons";
-import { useLanguage } from "@/context/LanguageContext";
+import { AudioSpeakerButton } from "@/components/VoiceButtons";
 import { confirmMandi } from "@/services/api";
 
 export default function Confirm() {
   const navigate = useNavigate();
-  const { speakText } = useLanguage();
   const [formData, setFormData] = useState(null);
   const [selectedMandi, setSelectedMandi] = useState(null);
   const [mandiMeta, setMandiMeta] = useState(null);
@@ -825,14 +823,6 @@ export default function Confirm() {
         </section>
       </main>
 
-      <FloatingSpeakFAB
-        onTranscript={(text) => {
-          const q = text.toLowerCase();
-          if (q.includes("confirm") || q.includes("पुष्टि")) handleConfirm();
-          else speakText(confirmVoiceSummary);
-        }}
-        onFallbackAction={() => speakText(confirmVoiceSummary)}
-      />
       <Footer />
     </div>
   );

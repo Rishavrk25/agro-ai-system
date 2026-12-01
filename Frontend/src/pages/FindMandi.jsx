@@ -1,26 +1,15 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PhoneCall } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MandiRecommendationForm } from "@/components/MandiRecommendationForm";
 import { useLanguage } from "@/context/LanguageContext";
-import { AudioSpeakerButton, FloatingSpeakFAB } from "@/components/VoiceButtons";
-import { matchSpokenCrop, extractSpokenQuantity } from "@/utils/voiceHelpers";
+import { AudioSpeakerButton } from "@/components/VoiceButtons";
 
 export default function FindMandi() {
-  const { t, speakText } = useLanguage();
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const initialCrop = searchParams.get("crop");
-  const [voicePatch, setVoicePatch] = useState(null);
-
-  const handleVoiceTranscript = (transcript) => {
-    const commodity = matchSpokenCrop(transcript);
-    const quantity = extractSpokenQuantity(transcript);
-    if (commodity || quantity) {
-      setVoicePatch({ commodity, quantity, _ts: Date.now() });
-    }
-  };
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", flexDirection: "column", background: "#f7f4eb" }}>
@@ -70,7 +59,7 @@ export default function FindMandi() {
               }}
               className="grid-cols-1 lg:grid-cols-[1fr_240px]"
             >
-              <MandiRecommendationForm externalCropHint={initialCrop} voicePatch={voicePatch} />
+              <MandiRecommendationForm externalCropHint={initialCrop} />
 
               {/* Right Green Help Card */}
               <aside>
@@ -135,14 +124,6 @@ export default function FindMandi() {
         </section>
       </main>
 
-      <FloatingSpeakFAB
-        onTranscript={handleVoiceTranscript}
-        onFallbackAction={() =>
-          speakText(`${t.stepLocation}, ${t.stepCrop}`, {
-            englishFallback: "Enter your location and select your crop.",
-          })
-        }
-      />
       <Footer />
     </div>
   );

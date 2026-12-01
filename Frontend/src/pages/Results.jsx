@@ -15,13 +15,11 @@ import { Footer } from "@/components/Footer";
 import { MandiResultCard } from "@/components/MandiResultCard";
 import { ResultsSummary } from "@/components/ResultsSummary";
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { AudioSpeakerButton, FloatingSpeakFAB } from "@/components/VoiceButtons";
-import { useLanguage } from "@/context/LanguageContext";
+import { AudioSpeakerButton } from "@/components/VoiceButtons";
 import { recommendMandi } from "@/services/api";
 
 export default function Results() {
   const navigate = useNavigate();
-  const { speakText } = useLanguage();
   const [formData, setFormData] = useState(null);
   const [results, setResults] = useState([]);
   const [selectedMandi, setSelectedMandi] = useState(null);
@@ -720,16 +718,6 @@ export default function Results() {
         </section>
       </main>
 
-      <FloatingSpeakFAB
-        onTranscript={(text) => {
-          const q = text.toLowerCase();
-          if (q.includes("compare") || q.includes("तुलना")) setActiveTab("compare");
-          else if (q.includes("map") || q.includes("नक्शा")) setActiveTab("map");
-          else if (q.includes("confirm") || q.includes("पुष्टि")) handleConfirmSelection();
-          else speakText(summaryVoiceText);
-        }}
-        onFallbackAction={() => speakText(summaryVoiceText)}
-      />
       <Footer />
     </div>
   );

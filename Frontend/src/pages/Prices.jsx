@@ -9,13 +9,12 @@ import { CropIllustration } from "@/components/CropIcons";
 import {
   AudioSpeakerButton,
   InlineSpeakPill,
-  FloatingSpeakFAB,
 } from "@/components/VoiceButtons";
 import { LoadingCardsSkeleton } from "@/components/LoadingScreen";
 import { COMMODITY_VOICE_META, matchSpokenCrop } from "@/utils/voiceHelpers";
 
 export default function Prices() {
-  const { t, speakText } = useLanguage();
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -426,13 +425,6 @@ export default function Prices() {
         </section>
       </main>
 
-      <FloatingSpeakFAB
-        onInterim={(val) => setSearchTerm(matchSpokenCrop(val) || val)}
-        onTranscript={handleVoiceSearch}
-        onFallbackAction={() =>
-          speakText(t.pricesBanner, { englishFallback: "Today's Market Prices" })
-        }
-      />
       <Footer />
     </div>
   );
