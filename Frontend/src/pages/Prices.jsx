@@ -255,7 +255,7 @@ export default function Prices() {
                         gap: "10px",
                       }}
                     >
-                      <CropIllustration name={c.name} size={30} />
+                      <CropIllustration name={c.name} size={32} rounded="999px" />
                       <span style={{ fontSize: "15px", fontWeight: 700, color: "#111827" }}>
                         {c.hindi} ({c.name})
                       </span>
@@ -310,7 +310,7 @@ export default function Prices() {
                         gap: "10px",
                       }}
                     >
-                      <CropIllustration name={c.name} size={30} />
+                      <CropIllustration name={c.name} size={32} rounded="999px" />
                       <span style={{ fontSize: "15px", fontWeight: 700, color: "#111827" }}>
                         {c.hindi} ({c.name})
                       </span>
@@ -383,7 +383,7 @@ export default function Prices() {
                         e.currentTarget.style.boxShadow = "0 3px 12px rgba(0,0,0,0.04)";
                       }}
                     >
-                      <CropIllustration name={c.name} size={76} />
+                      <CropIllustration name={c.name} size={92} rounded="14px" />
 
                       <div style={{ fontSize: "17px", fontWeight: 800, color: "#111827", marginTop: "4px" }}>
                         {c.hindi} <span style={{ fontWeight: 600, color: "#374151" }}>({c.name})</span>

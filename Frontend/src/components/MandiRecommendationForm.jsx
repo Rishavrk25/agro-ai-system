@@ -315,7 +315,7 @@ export function MandiRecommendationForm({ externalCropHint }) {
                         <Check size={12} strokeWidth={3} />
                       </span>
                     )}
-                    <CropIllustration name={crop.value} size={46} />
+                    <CropIllustration name={crop.value} size={56} rounded="10px" />
                     <span style={{ fontSize: "13px", fontWeight: 700, color: "#111827" }}>
                       {crop.label}
                     </span>

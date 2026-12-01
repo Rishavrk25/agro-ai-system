@@ -274,14 +274,9 @@ body {
   transform: translateY(-4px);
 }
 
-/* ── AgroMandi Banner Grid & Speak Glow ───────────────────────────── */
+/* ── AgroMandi Banner & Speak Glow ────────────────────────────────── */
 .agro-grid-banner {
-  background-color: #165e26;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(135deg, #124c1e 0%, #19682a 50%, #145722 100%);
-  background-size: 30px 30px, 30px 30px, 100% 100%;
+  background: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
 }
 
 .speak-glow {

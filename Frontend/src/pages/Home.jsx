@@ -109,19 +109,42 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Dark Green Grid Hero Banner */}
+        {/* Real Farm Photo Hero Banner */}
         <section
-          className="agro-grid-banner"
           style={{
-            padding: "56px 0 64px",
+            padding: "58px 0 66px",
             position: "relative",
             overflow: "hidden",
+            backgroundColor: "#14532d",
           }}
         >
+          <img
+            src="/hero-farmer.jpg"
+            alt="Indian farmer in wheat field"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center 30%",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "linear-gradient(110deg, rgba(16, 68, 27, 0.88) 0%, rgba(20, 83, 45, 0.78) 55%, rgba(15, 58, 24, 0.88) 100%)",
+              pointerEvents: "none",
+            }}
+          />
           <div
             className="container"
             style={{
               position: "relative",
+              zIndex: 1,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
