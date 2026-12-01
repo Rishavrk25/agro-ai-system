@@ -41,7 +41,7 @@ export default function Confirm() {
         },
         commodity: formData.commodity,
         quantity: Number(formData.quantity),
-        cropQuality: Number(formData.cropQuality ?? 1),
+        cropQuality: formData.cropQuality ?? "B",
         selectedMandi,
         transportAvailability: formData.transportAvailability,
         storageAvailability: formData.storageAvailability,

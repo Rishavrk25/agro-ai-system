@@ -11,6 +11,25 @@ import { successResponse, errorResponse } from "../utils/response.js";
 
 const DEFAULT_RADIUS_KM = 200;
 
+const TRANSPORT_MAPPING = { own: 100, rental: 80, limited: 40, none: 0 };
+const STORAGE_MAPPING = { available: 100, limited: 50, none: 0 };
+const QUALITY_MAPPING = { A: 100, B: 80, C: 50, D: 20 };
+
+/**
+ * Convert a numeric value or categorical label (e.g. "B", "rental") to a number.
+ */
+function toMappedNumber(value, mapping, fallback) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    if (Object.prototype.hasOwnProperty.call(mapping, value)) {
+      return mapping[value];
+    }
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+}
+
 // Geocode a mandi — uses cached coordinates from MongoDB if available,
 // otherwise geocodes via OpenCage and saves to cache.
 const getMandiCoordinates = async (mandiName, district, state) => {
@@ -178,14 +197,9 @@ export const recommendMandi = async (req, res) => {
     // console.log(weatherRisk);
 
     // ── Mappings for DPS and Transport Calculations ──────────────
-    const transportMapping = { own: 100, rental: 80, limited: 40, none: 0 };
-    const numTransportAvailability = transportMapping[transportAvailability] ?? 50;
-
-    const storageMapping = { available: 100, limited: 50, none: 0 };
-    const numStorageAvailability = storageMapping[storageAvailability] ?? 50;
-
-    const qualityMapping = { A: 100, B: 80, C: 50, D: 20 };
-    const numCropQuality = qualityMapping[cropQuality] ?? 50;
+    const numTransportAvailability = toMappedNumber(transportAvailability, TRANSPORT_MAPPING, 50);
+    const numStorageAvailability = toMappedNumber(storageAvailability, STORAGE_MAPPING, 50);
+    const numCropQuality = toMappedNumber(cropQuality, QUALITY_MAPPING, 50);
 
     // ── Step 6: Calculate DPS + net profit for each mandi ──────────
     const evaluationPromises = geocodedMandis.map(async (mandi) => {
@@ -357,11 +371,11 @@ export const confirmMandi = async (req, res) => {
       farmerLocation: normalizedLocation,
       commodity,
       quantity: Number(body.quantity ?? 0),
-      cropQuality: Number(body.cropQuality ?? 1),
+      cropQuality: toMappedNumber(body.cropQuality, QUALITY_MAPPING, 50),
       selectedMandi: normalizedMandi,
-      weatherRisk: body.weatherRisk,
-      transportAvailability: body.transportAvailability,
-      storageAvailability: body.storageAvailability,
+      weatherRisk: body.weatherRisk != null && Number.isFinite(Number(body.weatherRisk)) ? Number(body.weatherRisk) : undefined,
+      transportAvailability: body.transportAvailability != null ? toMappedNumber(body.transportAvailability, TRANSPORT_MAPPING, 50) : undefined,
+      storageAvailability: body.storageAvailability != null ? toMappedNumber(body.storageAvailability, STORAGE_MAPPING, 50) : undefined,
       totalMandisEvaluated: body.totalMandisEvaluated,
     });
 
