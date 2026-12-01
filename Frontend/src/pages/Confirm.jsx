@@ -1,15 +1,32 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  MapPin,
+  Scale,
+  Truck,
+  Banknote,
+  CheckCircle,
+  Navigation,
+  Phone,
+  Calendar,
+  Clock,
+  Share2,
+  Download,
+  Loader2,
+} from "lucide-react";
+import { Icon } from "@iconify/react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import {
-  ArrowLeft, MapPin, Wheat, Scale, Truck, Banknote, CheckCircle, Navigation,
-  Phone, Calendar, Clock, Star, Share2, Download, Loader2, PartyPopper
-} from "lucide-react";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { CropIllustration } from "@/components/CropIcons";
+import { AudioSpeakerButton, FloatingSpeakFAB } from "@/components/VoiceButtons";
+import { useLanguage } from "@/context/LanguageContext";
 import { confirmMandi } from "@/services/api";
 
 export default function Confirm() {
   const navigate = useNavigate();
+  const { speakText } = useLanguage();
   const [formData, setFormData] = useState(null);
   const [selectedMandi, setSelectedMandi] = useState(null);
   const [mandiMeta, setMandiMeta] = useState(null);
@@ -21,7 +38,10 @@ export default function Confirm() {
     const storedFormData = sessionStorage.getItem("mandiFormData");
     const storedMandi = sessionStorage.getItem("selectedMandi");
     const storedMeta = sessionStorage.getItem("mandiMeta");
-    if (!storedFormData || !storedMandi) { navigate("/find-mandi"); return; }
+    if (!storedFormData || !storedMandi) {
+      navigate("/find-mandi");
+      return;
+    }
     setFormData(JSON.parse(storedFormData));
     setSelectedMandi(JSON.parse(storedMandi));
     if (storedMeta) setMandiMeta(JSON.parse(storedMeta));
@@ -50,7 +70,11 @@ export default function Confirm() {
       setIsConfirmed(true);
     } catch (err) {
       console.error("Error confirming mandi:", err);
-      setConfirmError(err.response?.data?.message || err.message || "Failed to confirm mandi selection");
+      setConfirmError(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to confirm mandi selection"
+      );
     } finally {
       setIsConfirming(false);
     }
@@ -59,73 +83,159 @@ export default function Confirm() {
   // Loading state
   if (!formData || !selectedMandi) {
     return (
-      <div style={{ display: "flex", minHeight: "100vh", flexDirection: "column" }}>
-        <Header />
-        <main style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fdf8" }}>
-          <Loader2 style={{ width: "40px", height: "40px", color: "#16a34a", animation: "spin 1s linear infinite" }} />
-        </main>
-        <Footer />
-      </div>
+      <LoadingScreen
+        titleHindi="विवरण लोड हो रहे हैं..."
+        title="Loading Selection Details..."
+        subtitle="Preparing your mandi summary and profit calculation"
+        icon="flat-color-icons:ok"
+        showSkeleton={false}
+      />
     );
   }
+
+  const confirmVoiceSummary = `${selectedMandi.mandiName} mandi, ${selectedMandi.distanceKm} kilometers from ${formData.village}. Commodity ${formData.commodity}, ${formData.quantity} quintals. Estimated net profit ${selectedMandi.netProfit} rupees.`;
 
   // Confirmed State
   if (isConfirmed) {
     return (
-      <div style={{ display: "flex", minHeight: "100vh", flexDirection: "column" }}>
+      <div
+        style={{
+          display: "flex",
+          minHeight: "100vh",
+          flexDirection: "column",
+          background: "#f7f4eb",
+        }}
+      >
         <Header />
-        <main style={{
-          flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
-          background: "linear-gradient(135deg, #f0fdf4, #f8fdf8)", padding: "48px 0",
-        }}>
+        <main
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#f7f4eb",
+            padding: "40px 16px",
+          }}
+        >
           <div className="container">
-            <div style={{
-              maxWidth: "500px", margin: "0 auto",
-              background: "white", borderRadius: "28px",
-              border: "1px solid rgba(22,163,74,0.15)",
-              boxShadow: "0 12px 40px rgba(22,163,74,0.12)",
-              overflow: "hidden",
-            }}>
-              {/* Success banner */}
-              <div style={{
-                padding: "32px", textAlign: "center",
-                background: "linear-gradient(135deg, #052e16, #15803d)",
-                position: "relative", overflow: "hidden",
-              }}>
-                <div style={{ position: "absolute", top: "-30px", right: "-30px", width: "120px", height: "120px", borderRadius: "50%", background: "rgba(255,255,255,0.06)" }} />
-                <div style={{
-                  width: "80px", height: "80px", borderRadius: "50%", margin: "0 auto 20px",
-                  background: "rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center",
-                  border: "2px solid rgba(255,255,255,0.2)",
-                }}>
-                  <PartyPopper style={{ width: "40px", height: "40px", color: "white" }} />
+            <div
+              style={{
+                maxWidth: "500px",
+                margin: "0 auto",
+                background: "#ffffff",
+                borderRadius: "22px",
+                border: "1px solid #e5e0d4",
+                boxShadow: "0 10px 32px rgba(0, 0, 0, 0.06)",
+                overflow: "hidden",
+              }}
+            >
+              {/* Success Banner */}
+              <div
+                className="agro-grid-banner"
+                style={{ padding: "30px 24px", textAlign: "center" }}
+              >
+                <div
+                  style={{
+                    width: "74px",
+                    height: "74px",
+                    borderRadius: "999px",
+                    margin: "0 auto 16px",
+                    background: "rgba(255,255,255,0.16)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    border: "2px solid rgba(255,255,255,0.3)",
+                  }}
+                >
+                  <Icon icon="flat-color-icons:ok" width={46} height={46} />
                 </div>
-                <h1 style={{ fontSize: "24px", fontWeight: 900, color: "white", letterSpacing: "-0.02em", marginBottom: "6px" }}>
-                  Selection Confirmed! 🎉
+                <h1
+                  style={{
+                    fontSize: "24px",
+                    fontWeight: 900,
+                    color: "#ffffff",
+                    marginBottom: "6px",
+                  }}
+                >
+                  Selection Confirmed!
                 </h1>
-                <p style={{ fontSize: "16px", color: "rgba(134,239,172,0.9)", fontFamily: "'Noto Sans Devanagari', sans-serif", fontWeight: 600 }}>
+                <p
+                  style={{
+                    fontSize: "16px",
+                    color: "#bbf7d0",
+                    fontFamily: "'Noto Sans Devanagari', sans-serif",
+                    fontWeight: 700,
+                    margin: 0,
+                  }}
+                >
                   चयन की पुष्टि हो गई!
                 </p>
               </div>
 
               {/* Body */}
-              <div style={{ padding: "28px 32px" }}>
-                <p style={{ fontSize: "14px", color: "#6b7280", marginBottom: "24px", textAlign: "center" }}>
-                  Your mandi selection has been saved. You can now proceed to {selectedMandi.mandiName}.
+              <div style={{ padding: "26px 28px" }}>
+                <p
+                  style={{
+                    fontSize: "14px",
+                    color: "#4b5563",
+                    marginBottom: "20px",
+                    textAlign: "center",
+                  }}
+                >
+                  Your mandi selection has been saved. You can now proceed to{" "}
+                  <strong>{selectedMandi.mandiName}</strong>.
                 </p>
 
-                <div style={{ background: "#f0fdf4", borderRadius: "16px", padding: "20px", marginBottom: "24px", border: "1px solid rgba(22,163,74,0.1)" }}>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#0f1f0f", marginBottom: "14px" }}>Quick Summary</h3>
+                <div
+                  style={{
+                    background: "#def4e3",
+                    borderRadius: "16px",
+                    padding: "18px 20px",
+                    marginBottom: "22px",
+                    border: "1.5px solid #96d6a6",
+                  }}
+                >
+                  <h3
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 800,
+                      color: "#14532d",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    त्वरित सारांश / Quick Summary
+                  </h3>
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {[
                       { label: "Mandi", value: selectedMandi.mandiName },
                       { label: "Commodity", value: formData.commodity },
                       { label: "Quantity", value: `${formData.quantity} Quintals` },
-                      { label: "Expected Profit", value: `₹${selectedMandi.netProfit?.toLocaleString()}`, highlight: true },
+                      {
+                        label: "Expected Profit",
+                        value: `₹${selectedMandi.netProfit?.toLocaleString()}`,
+                        highlight: true,
+                      },
                     ].map((row, i) => (
-                      <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "14px", color: "#9ca3af" }}>{row.label}</span>
-                        <span style={{ fontSize: "14px", fontWeight: row.highlight ? 800 : 600, color: row.highlight ? "#16a34a" : "#0f1f0f" }}>{row.value}</span>
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                        }}
+                      >
+                        <span style={{ fontSize: "14px", color: "#374151", fontWeight: 600 }}>
+                          {row.label}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: row.highlight ? "17px" : "14px",
+                            fontWeight: row.highlight ? 900 : 700,
+                            color: row.highlight ? "#14532d" : "#111827",
+                          }}
+                        >
+                          {row.value}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -135,27 +245,41 @@ export default function Confirm() {
                   <a
                     href="/find-mandi"
                     style={{
-                      display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                      padding: "14px", borderRadius: "14px",
-                      background: "linear-gradient(135deg, #15803d, #16a34a)", color: "white",
-                      fontSize: "15px", fontWeight: 700, textDecoration: "none",
-                      boxShadow: "0 4px 14px rgba(22,163,74,0.35)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      padding: "14px",
+                      borderRadius: "12px",
+                      background: "linear-gradient(180deg, #217833 0%, #155523 100%)",
+                      color: "#ffffff",
+                      fontSize: "15px",
+                      fontWeight: 800,
+                      textDecoration: "none",
+                      boxShadow: "0 4px 14px rgba(21, 85, 35, 0.25)",
                     }}
                   >
-                    <Navigation style={{ width: "16px", height: "16px" }} />
-                    Find Another Mandi
+                    <Navigation size={16} />
+                    दूसरी मंडी खोजें / Find Another Mandi
                   </a>
                   <a
                     href="/"
                     style={{
-                      display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                      padding: "13px", borderRadius: "14px",
-                      background: "white", color: "#374151",
-                      fontSize: "15px", fontWeight: 600, textDecoration: "none",
-                      border: "1.5px solid #e5e7eb",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      padding: "13px",
+                      borderRadius: "12px",
+                      background: "#faf7ef",
+                      color: "#1f2937",
+                      fontSize: "15px",
+                      fontWeight: 700,
+                      textDecoration: "none",
+                      border: "1.5px solid #d6d1c4",
                     }}
                   >
-                    Go to Home
+                    होम पर जाएं / Go to Home
                   </a>
                 </div>
               </div>
@@ -169,131 +293,308 @@ export default function Confirm() {
 
   const isDelayDecision = selectedMandi.decision === "Delay Shipment";
 
+  const handleShare = async () => {
+    const shareText = `AgroMandi Selection: ${selectedMandi.mandiName} (${selectedMandi.district}) for ${formData.quantity} Quintals of ${formData.commodity} — Est. Net Profit ₹${selectedMandi.netProfit?.toLocaleString()}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "AgroMandi Selection", text: shareText });
+        return;
+      } catch {
+        // ignore cancel
+      }
+    }
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareText);
+    }
+  };
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh", flexDirection: "column" }}>
+    <div
+      style={{
+        display: "flex",
+        minHeight: "100vh",
+        flexDirection: "column",
+        background: "#f7f4eb",
+      }}
+    >
       <Header />
+
       <main style={{ flex: 1 }}>
-        {/* Page Header */}
-        <section style={{
-          padding: "32px 0 28px",
-          background: "linear-gradient(135deg, #052e16 0%, #15803d 100%)",
-          position: "relative", overflow: "hidden",
-        }}>
-          <div style={{
-            position: "absolute", inset: 0,
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)`,
-            backgroundSize: "40px 40px", pointerEvents: "none",
-          }} />
-          <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        {/* Slim Forest Green Banner */}
+        <section className="agro-grid-banner" style={{ padding: "18px 0" }}>
+          <div
+            className="container"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              flexWrap: "wrap",
+            }}
+          >
             <button
+              type="button"
               onClick={() => navigate("/find-mandi/results")}
               style={{
-                display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px",
-                borderRadius: "8px", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
-                color: "rgba(255,255,255,0.75)", fontSize: "13px", fontWeight: 500, cursor: "pointer", marginBottom: "12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                borderRadius: "10px",
+                background: "rgba(255,255,255,0.14)",
+                border: "1px solid rgba(255,255,255,0.28)",
+                color: "#ffffff",
+                fontSize: "13.5px",
+                fontWeight: 700,
+                cursor: "pointer",
               }}
             >
-              <ArrowLeft style={{ width: "14px", height: "14px" }} /> Back to Results
+              <ArrowLeft size={15} /> परिणाम / Back
             </button>
-            <h1 style={{ fontSize: "clamp(1.5rem, 4vw, 2.25rem)", fontWeight: 900, color: "white", letterSpacing: "-0.03em", marginBottom: "6px" }}>
-              Confirm Your Selection
-            </h1>
-            <p style={{ fontSize: "14px", color: "rgba(134,239,172,0.8)" }}>
-              अपने चयन की पुष्टि करें — Review and confirm your mandi choice
-            </p>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
+              <h1
+                style={{
+                  fontSize: "clamp(1.2rem, 2.5vw, 1.75rem)",
+                  fontWeight: 800,
+                  color: "#ffffff",
+                  margin: 0,
+                  textAlign: "center",
+                }}
+              >
+                चयन की पुष्टि करें / Confirm Selection
+              </h1>
+              <AudioSpeakerButton
+                variant="yellow"
+                size={34}
+                text={confirmVoiceSummary}
+              />
+            </div>
+
+            <div style={{ width: "110px" }} className="hidden md:block" />
           </div>
         </section>
 
         {/* Main Content */}
-        <section style={{ padding: "32px 0 64px", background: "#f8fdf8" }}>
+        <section style={{ padding: "26px 0 64px", background: "#f7f4eb" }}>
           <div className="container">
-            <style>{`@media(min-width:1024px){.confirm-grid{grid-template-columns:1fr 320px!important}}`}</style>
-            <div className="confirm-grid" style={{
-              display: "grid", gridTemplateColumns: "1fr",
-              gap: "24px", maxWidth: "1000px", margin: "0 auto",
-            }}>
+            <div
+              style={{
+                display: "grid",
+                gap: "22px",
+                maxWidth: "1040px",
+                margin: "0 auto",
+                alignItems: "start",
+              }}
+              className="grid-cols-1 lg:grid-cols-[1fr_330px]"
+            >
               {/* Left Column */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
                 {/* Selected Mandi Card */}
-                <div style={{
-                  background: "white", borderRadius: "20px", overflow: "hidden",
-                  border: "1px solid rgba(22,163,74,0.2)", boxShadow: "0 4px 20px rgba(22,163,74,0.08)",
-                }}>
-                  <div style={{
-                    padding: "20px 24px",
-                    background: "linear-gradient(135deg, #f0fdf4, #dcfce7)",
-                    borderBottom: "1px solid rgba(22,163,74,0.1)",
-                    display: "flex", alignItems: "center", gap: "14px",
-                  }}>
-                    <div style={{
-                      width: "52px", height: "52px", borderRadius: "14px",
-                      background: "linear-gradient(135deg, #15803d, #16a34a)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      flexShrink: 0, boxShadow: "0 4px 12px rgba(22,163,74,0.35)",
-                    }}>
-                      <Star style={{ width: "24px", height: "24px", color: "white" }} />
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: "18px",
+                    overflow: "hidden",
+                    border: "1px solid #e5e0d4",
+                    boxShadow: "0 3px 14px rgba(0, 0, 0, 0.04)",
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: "18px 22px",
+                      background: "#def4e3",
+                      borderBottom: "1px solid #96d6a6",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                      <div
+                        style={{
+                          width: "48px",
+                          height: "48px",
+                          borderRadius: "12px",
+                          background: "#ffffff",
+                          border: "1px solid #96d6a6",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icon icon="flat-color-icons:shop" width={30} height={30} />
+                      </div>
+                      <div>
+                        <h3 style={{ fontSize: "19px", fontWeight: 800, color: "#14532d", margin: 0 }}>
+                          {selectedMandi.mandiName}
+                        </h3>
+                        <p style={{ fontSize: "13px", color: "#166534", display: "flex", alignItems: "center", gap: "4px", margin: "2px 0 0" }}>
+                          <MapPin size={13} />
+                          {selectedMandi.district} — {selectedMandi.distanceKm} km from {formData.village}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 style={{ fontSize: "18px", fontWeight: 800, color: "#0f1f0f", letterSpacing: "-0.02em", marginBottom: "4px" }}>
-                        {selectedMandi.mandiName}
-                      </h3>
-                      <p style={{ fontSize: "13px", color: "#6b7280", display: "flex", alignItems: "center", gap: "4px" }}>
-                        <MapPin style={{ width: "12px", height: "12px" }} />
-                        {selectedMandi.district} — {selectedMandi.distanceKm} km from {formData.village}
-                      </p>
-                    </div>
+                    <AudioSpeakerButton size={30} text={confirmVoiceSummary} />
                   </div>
-                  <div style={{ padding: "20px 24px" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "12px" }}>
+
+                  <div style={{ padding: "18px 22px" }}>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                        gap: "12px",
+                      }}
+                    >
                       {[
-                        { label: "Modal Price", value: `₹${selectedMandi.modalPrice?.toLocaleString()}`, color: "#16a34a" },
-                        { label: "Distance", value: `${selectedMandi.distanceKm} km`, color: "#0284c7" },
-                        { label: "Transport Cost", value: `₹${selectedMandi.transportCost?.toLocaleString()}`, color: "#dc2626" },
-                        { label: "DPS Score", value: `${selectedMandi.bestDPS}/100`, color: "#7c3aed" },
+                        { label: "भाव / Modal Price", value: `₹${selectedMandi.modalPrice?.toLocaleString()}`, color: "#15803d" },
+                        { label: "दूरी / Distance", value: `${selectedMandi.distanceKm} km`, color: "#0369a1" },
+                        { label: "परिवहन / Transport", value: `₹${selectedMandi.transportCost?.toLocaleString()}`, color: "#b91c1c" },
+                        { label: "DPS Score", value: `${selectedMandi.bestDPS}`, color: "#6d28d9" },
                       ].map((item, i) => (
-                        <div key={i} style={{ background: "#f8fdf8", borderRadius: "12px", padding: "14px", textAlign: "center", border: "1px solid rgba(0,0,0,0.05)" }}>
-                          <p style={{ fontSize: "12px", color: "#9ca3af", marginBottom: "4px" }}>{item.label}</p>
-                          <p style={{ fontSize: "17px", fontWeight: 800, color: item.color }}>{item.value}</p>
+                        <div
+                          key={i}
+                          style={{
+                            background: "#faf5ea",
+                            borderRadius: "12px",
+                            padding: "14px",
+                            textAlign: "center",
+                            border: "1px solid #e5decb",
+                          }}
+                        >
+                          <p style={{ fontSize: "11.5px", color: "#4b5563", fontWeight: 600, marginBottom: "4px" }}>
+                            {item.label}
+                          </p>
+                          <p style={{ fontSize: "18px", fontWeight: 900, color: item.color, margin: 0 }}>
+                            {item.value}
+                          </p>
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                {/* Crop Details */}
-                <div style={{ background: "white", borderRadius: "20px", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 4px 16px rgba(0,0,0,0.04)", overflow: "hidden" }}>
-                  <div style={{ padding: "18px 24px", borderBottom: "1px solid rgba(0,0,0,0.05)", display: "flex", alignItems: "center", gap: "8px" }}>
-                    <Wheat style={{ width: "18px", height: "18px", color: "#16a34a" }} />
-                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#0f1f0f" }}>Crop Details</h3>
+                {/* Crop Details Card */}
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: "18px",
+                    border: "1px solid #e5e0d4",
+                    boxShadow: "0 3px 12px rgba(0, 0, 0, 0.04)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: "16px 22px",
+                      borderBottom: "1px solid #efeadd",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <CropIllustration name={formData.commodity} size={32} rounded="8px" />
+                    <h3 style={{ fontSize: "16px", fontWeight: 800, color: "#111827", margin: 0 }}>
+                      फसल विवरण / Crop Details
+                    </h3>
                   </div>
-                  <div style={{ padding: "20px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "12px" }}>
+                  <div
+                    style={{
+                      padding: "18px 22px",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
+                      gap: "12px",
+                    }}
+                  >
                     {[
-                      { icon: <Wheat style={{ width: "16px", height: "16px", color: "#9ca3af" }} />, label: "Commodity", value: formData.commodity },
-                      { icon: <Scale style={{ width: "16px", height: "16px", color: "#9ca3af" }} />, label: "Quantity", value: `${formData.quantity} Quintals` },
-                      { icon: <CheckCircle style={{ width: "16px", height: "16px", color: "#9ca3af" }} />, label: "Quality Grade", value: `Grade ${formData.cropQuality}` },
-                      { icon: <Truck style={{ width: "16px", height: "16px", color: "#9ca3af" }} />, label: "Transport", value: formData.transportAvailability },
+                      {
+                        visual: <CropIllustration name={formData.commodity} size={38} rounded="8px" />,
+                        label: "फसल / Commodity",
+                        value: formData.commodity,
+                      },
+                      {
+                        visual: <Scale size={20} color="#0284c7" />,
+                        label: "मात्रा / Quantity",
+                        value: `${formData.quantity} Quintals`,
+                      },
+                      {
+                        visual: <CheckCircle size={20} color="#165e26" />,
+                        label: "गुणवत्ता / Quality Grade",
+                        value: `Grade ${formData.cropQuality}`,
+                      },
+                      {
+                        visual: <Truck size={20} color="#d97706" />,
+                        label: "परिवहन / Transport",
+                        value: formData.transportAvailability,
+                      },
                     ].map((item, i) => (
-                      <div key={i} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px", borderRadius: "12px", background: "#f8fdf8", border: "1px solid rgba(0,0,0,0.05)" }}>
-                        {item.icon}
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          padding: "12px",
+                          borderRadius: "12px",
+                          background: "#faf5ea",
+                          border: "1px solid #e5decb",
+                        }}
+                      >
+                        <div style={{ flexShrink: 0 }}>{item.visual}</div>
                         <div>
-                          <p style={{ fontSize: "11px", color: "#9ca3af", marginBottom: "2px" }}>{item.label}</p>
-                          <p style={{ fontSize: "14px", fontWeight: 600, color: "#0f1f0f", textTransform: "capitalize" }}>{item.value}</p>
+                          <p style={{ fontSize: "11px", color: "#6b7280", fontWeight: 600, marginBottom: "2px" }}>
+                            {item.label}
+                          </p>
+                          <p style={{ fontSize: "14px", fontWeight: 800, color: "#111827", margin: 0, textTransform: "capitalize" }}>
+                            {item.value}
+                          </p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Location */}
-                <div style={{ background: "white", borderRadius: "20px", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 4px 16px rgba(0,0,0,0.04)", overflow: "hidden" }}>
-                  <div style={{ padding: "18px 24px", borderBottom: "1px solid rgba(0,0,0,0.05)", display: "flex", alignItems: "center", gap: "8px" }}>
-                    <MapPin style={{ width: "18px", height: "18px", color: "#16a34a" }} />
-                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#0f1f0f" }}>Your Location</h3>
+                {/* Location Card */}
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: "18px",
+                    border: "1px solid #e5e0d4",
+                    boxShadow: "0 3px 12px rgba(0, 0, 0, 0.04)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: "16px 22px",
+                      borderBottom: "1px solid #efeadd",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <MapPin size={18} color="#165e26" />
+                    <h3 style={{ fontSize: "16px", fontWeight: 800, color: "#111827", margin: 0 }}>
+                      आपका स्थान / Your Location
+                    </h3>
                   </div>
-                  <div style={{ padding: "20px 24px" }}>
-                    <div style={{ padding: "16px", borderRadius: "12px", background: "#f0fdf4", border: "1px solid rgba(22,163,74,0.1)" }}>
-                      <p style={{ fontSize: "15px", fontWeight: 700, color: "#0f1f0f", marginBottom: "4px" }}>{formData.village}</p>
-                      <p style={{ fontSize: "13px", color: "#6b7280" }}>{formData.district}, {formData.state}</p>
+                  <div style={{ padding: "18px 22px" }}>
+                    <div
+                      style={{
+                        padding: "14px 16px",
+                        borderRadius: "12px",
+                        background: "#faf5ea",
+                        border: "1px solid #e5decb",
+                      }}
+                    >
+                      <p style={{ fontSize: "16px", fontWeight: 800, color: "#111827", marginBottom: "3px" }}>
+                        {formData.village}
+                      </p>
+                      <p style={{ fontSize: "13.5px", color: "#4b5563", margin: 0 }}>
+                        {formData.district}, {formData.state}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -302,52 +603,96 @@ export default function Confirm() {
               {/* Right Sidebar */}
               <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 {/* Profit Summary */}
-                <div style={{
-                  background: "white", borderRadius: "20px",
-                  border: "1px solid rgba(22,163,74,0.2)",
-                  boxShadow: "0 4px 20px rgba(22,163,74,0.08)", overflow: "hidden",
-                }}>
-                  <div style={{ padding: "18px 24px", borderBottom: "1px solid rgba(22,163,74,0.1)", display: "flex", alignItems: "center", gap: "8px" }}>
-                    <Banknote style={{ width: "18px", height: "18px", color: "#16a34a" }} />
-                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#0f1f0f" }}>Profit Summary</h3>
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: "18px",
+                    border: "1px solid #e5e0d4",
+                    boxShadow: "0 3px 14px rgba(0, 0, 0, 0.04)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: "16px 20px",
+                      borderBottom: "1px solid #efeadd",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Banknote size={18} color="#165e26" />
+                    <h3 style={{ fontSize: "15.5px", fontWeight: 800, color: "#111827", margin: 0 }}>
+                      लाभ सारांश / Profit Summary
+                    </h3>
                   </div>
-                  <div style={{ padding: "20px 24px" }}>
+                  <div style={{ padding: "18px 20px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "14px", color: "#9ca3af" }}>Gross Value</span>
-                        <span style={{ fontSize: "14px", fontWeight: 600, color: "#0f1f0f" }}>₹{((selectedMandi.modalPrice || 0) * formData.quantity).toLocaleString()}</span>
+                        <span style={{ fontSize: "14px", color: "#4b5563", fontWeight: 600 }}>Gross Value</span>
+                        <span style={{ fontSize: "14px", fontWeight: 700, color: "#111827" }}>
+                          ₹{((selectedMandi.modalPrice || 0) * formData.quantity).toLocaleString()}
+                        </span>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span style={{ fontSize: "14px", color: "#9ca3af" }}>Transport Cost</span>
-                        <span style={{ fontSize: "14px", fontWeight: 600, color: "#dc2626" }}>− ₹{selectedMandi.transportCost?.toLocaleString()}</span>
+                        <span style={{ fontSize: "14px", color: "#4b5563", fontWeight: 600 }}>Transport Cost</span>
+                        <span style={{ fontSize: "14px", fontWeight: 700, color: "#b91c1c" }}>
+                          − ₹{selectedMandi.transportCost?.toLocaleString()}
+                        </span>
                       </div>
-                      <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: "12px" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                          <span style={{ fontSize: "15px", fontWeight: 700, color: "#0f1f0f" }}>Net Profit</span>
-                          <span style={{ fontSize: "22px", fontWeight: 900, color: "#16a34a", letterSpacing: "-0.02em" }}>₹{selectedMandi.netProfit?.toLocaleString()}</span>
+                      <div style={{ borderTop: "1px solid #efeadd", paddingTop: "12px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "3px" }}>
+                          <span style={{ fontSize: "15px", fontWeight: 800, color: "#111827" }}>Net Profit</span>
+                          <span style={{ fontSize: "24px", fontWeight: 900, color: "#15803d" }}>
+                            ₹{selectedMandi.netProfit?.toLocaleString()}
+                          </span>
                         </div>
-                        <p style={{ fontSize: "12px", color: "#9ca3af", textAlign: "right", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>अनुमानित शुद्ध लाभ</p>
+                        <p style={{ fontSize: "12px", color: "#6b7280", textAlign: "right", margin: 0 }}>
+                          अनुमानित शुद्ध लाभ
+                        </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* AI Recommendation */}
-                <div style={{ background: "white", borderRadius: "20px", padding: "20px 24px", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 4px 16px rgba(0,0,0,0.04)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
-                    <Clock style={{ width: "16px", height: "16px", color: "#16a34a" }} />
-                    <span style={{ fontSize: "14px", fontWeight: 700, color: "#0f1f0f" }}>AI Recommendation</span>
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: "18px",
+                    padding: "18px 20px",
+                    border: "1px solid #e5e0d4",
+                    boxShadow: "0 3px 12px rgba(0, 0, 0, 0.04)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+                    <Clock size={16} color="#165e26" />
+                    <span style={{ fontSize: "14.5px", fontWeight: 800, color: "#111827" }}>
+                      AI सलाह / Recommendation
+                    </span>
                   </div>
-                  <div style={{
-                    borderRadius: "12px", padding: "14px 16px",
-                    background: isDelayDecision ? "rgba(234,179,8,0.08)" : "rgba(22,163,74,0.08)",
-                    border: `1px solid ${isDelayDecision ? "rgba(234,179,8,0.2)" : "rgba(22,163,74,0.2)"}`,
-                  }}>
-                    <p style={{ fontSize: "15px", fontWeight: 700, color: isDelayDecision ? "#d97706" : "#16a34a", marginBottom: "4px" }}>
+                  <div
+                    style={{
+                      borderRadius: "12px",
+                      padding: "14px 16px",
+                      background: isDelayDecision ? "#fef2d2" : "#def4e3",
+                      border: `1.5px solid ${isDelayDecision ? "#f3d58b" : "#96d6a6"}`,
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: "15px",
+                        fontWeight: 800,
+                        color: isDelayDecision ? "#b45309" : "#14532d",
+                        marginBottom: "4px",
+                      }}
+                    >
                       {selectedMandi.decision}
                     </p>
-                    <p style={{ fontSize: "13px", color: "#6b7280" }}>
-                      {isDelayDecision ? "Consider waiting for better prices." : "Current prices are favorable. Sell soon."}
+                    <p style={{ fontSize: "13px", color: "#374151", margin: 0 }}>
+                      {isDelayDecision
+                        ? "Consider waiting for better prices."
+                        : "Current prices are favorable. Sell soon."}
                     </p>
                   </div>
                 </div>
@@ -355,66 +700,123 @@ export default function Confirm() {
                 {/* Actions */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   <button
+                    type="button"
                     onClick={handleConfirm}
                     disabled={isConfirming}
                     style={{
-                      display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                      padding: "16px", borderRadius: "14px",
-                      background: isConfirming ? "#86efac" : "linear-gradient(135deg, #15803d, #16a34a)",
-                      border: "none", color: "white", fontSize: "16px", fontWeight: 700,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      padding: "16px",
+                      borderRadius: "14px",
+                      background: isConfirming
+                        ? "#86efac"
+                        : "linear-gradient(180deg, #217833 0%, #155523 100%)",
+                      border: "none",
+                      color: "#ffffff",
+                      fontSize: "16px",
+                      fontWeight: 800,
                       cursor: isConfirming ? "not-allowed" : "pointer",
-                      boxShadow: "0 4px 16px rgba(22,163,74,0.4)", transition: "all 0.2s ease",
+                      boxShadow: "0 6px 18px rgba(21, 85, 35, 0.28)",
                     }}
-                    onMouseEnter={e => { if (!isConfirming) e.currentTarget.style.boxShadow = "0 6px 24px rgba(22,163,74,0.5)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.boxShadow = "0 4px 16px rgba(22,163,74,0.4)"; }}
                   >
                     {isConfirming ? (
-                      <><Loader2 style={{ width: "18px", height: "18px", animation: "spin 1s linear infinite" }} />Confirming...</>
+                      <>
+                        <Loader2 size={18} style={{ animation: "spin 1s linear infinite" }} />
+                        पुष्टि हो रही है / Confirming...
+                      </>
                     ) : (
-                      <><CheckCircle style={{ width: "18px", height: "18px" }} />Confirm Selection</>
+                      <>
+                        <CheckCircle size={18} />
+                        पुष्टि करें / Confirm Selection
+                      </>
                     )}
                   </button>
-                  <p style={{ fontSize: "12px", textAlign: "center", color: "#9ca3af", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>पुष्टि करें और आगे बढ़ें</p>
+
                   {confirmError && (
-                    <p style={{ fontSize: "12px", textAlign: "center", color: "#dc2626", background: "#fef2f2", padding: "8px 12px", borderRadius: "10px", margin: 0 }}>
+                    <p
+                      style={{
+                        fontSize: "12.5px",
+                        textAlign: "center",
+                        color: "#b91c1c",
+                        background: "#fde8e8",
+                        border: "1px solid #f2b4b4",
+                        padding: "9px 12px",
+                        borderRadius: "10px",
+                        margin: 0,
+                        fontWeight: 600,
+                      }}
+                    >
                       {confirmError}
                     </p>
                   )}
+
                   <div style={{ display: "flex", gap: "10px" }}>
-                    {[{ icon: <Share2 style={{ width: "15px", height: "15px" }} />, label: "Share" }, { icon: <Download style={{ width: "15px", height: "15px" }} />, label: "Download" }].map((btn, i) => (
-                      <button key={i} style={{
-                        flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: "6px",
-                        padding: "10px", borderRadius: "12px", border: "1.5px solid #e5e7eb",
-                        background: "white", fontSize: "13px", fontWeight: 600, color: "#374151",
-                        cursor: "pointer", transition: "all 0.2s",
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "6px",
+                        padding: "10px",
+                        borderRadius: "12px",
+                        border: "1.5px solid #d6d1c4",
+                        background: "#ffffff",
+                        fontSize: "13px",
+                        fontWeight: 700,
+                        color: "#1f2937",
+                        cursor: "pointer",
                       }}
-                        onMouseEnter={e => { e.currentTarget.style.borderColor = "#d1fae5"; e.currentTarget.style.color = "#16a34a"; }}
-                        onMouseLeave={e => { e.currentTarget.style.borderColor = "#e5e7eb"; e.currentTarget.style.color = "#374151"; }}
-                      >
-                        {btn.icon} {btn.label}
-                      </button>
-                    ))}
+                    >
+                      <Share2 size={15} /> Share
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "6px",
+                        padding: "10px",
+                        borderRadius: "12px",
+                        border: "1.5px solid #d6d1c4",
+                        background: "#ffffff",
+                        fontSize: "13px",
+                        fontWeight: 700,
+                        color: "#1f2937",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Download size={15} /> Print / Save
+                    </button>
                   </div>
                 </div>
 
-                {/* Helpline */}
-                <div style={{
-                  background: "linear-gradient(135deg, #052e16, #15803d)",
-                  borderRadius: "18px", padding: "20px",
-                  position: "relative", overflow: "hidden",
-                }}>
-                  <div style={{ position: "absolute", top: "-20px", right: "-20px", width: "80px", height: "80px", borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
-                  <div style={{ position: "relative", zIndex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                      <Phone style={{ width: "16px", height: "16px", color: "#86efac" }} />
-                      <span style={{ fontSize: "14px", fontWeight: 700, color: "white" }}>Need Help?</span>
-                    </div>
-                    <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.55)", marginBottom: "10px" }}>Call our helpline for any assistance</p>
-                    <p style={{ fontSize: "20px", fontWeight: 800, color: "white" }}>1800-XXX-XXXX</p>
-                    <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px" }}>
-                      <Calendar style={{ width: "12px", height: "12px", color: "rgba(255,255,255,0.45)" }} />
-                      <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.45)" }}>Available 6 AM – 10 PM</span>
-                    </div>
+                {/* Helpline Card */}
+                <div
+                  style={{
+                    background: "linear-gradient(180deg, #278038 0%, #175c25 100%)",
+                    borderRadius: "18px",
+                    padding: "20px",
+                    color: "#ffffff",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                    <Phone size={16} color="#bbf7d0" />
+                    <span style={{ fontSize: "14.5px", fontWeight: 800 }}>सहायता चाहिए? / Need Help?</span>
+                  </div>
+                  <p style={{ fontSize: "12px", opacity: 0.88, marginBottom: "8px" }}>
+                    Call our farmer helpline for free assistance
+                  </p>
+                  <p style={{ fontSize: "20px", fontWeight: 900, margin: 0 }}>1800-XXX-XXXX</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px", fontSize: "11.5px", opacity: 0.85 }}>
+                    <Calendar size={12} /> Available 24/7 (Free)
                   </div>
                 </div>
               </div>
@@ -422,6 +824,15 @@ export default function Confirm() {
           </div>
         </section>
       </main>
+
+      <FloatingSpeakFAB
+        onTranscript={(text) => {
+          const q = text.toLowerCase();
+          if (q.includes("confirm") || q.includes("पुष्टि")) handleConfirm();
+          else speakText(confirmVoiceSummary);
+        }}
+        onFallbackAction={() => speakText(confirmVoiceSummary)}
+      />
       <Footer />
     </div>
   );

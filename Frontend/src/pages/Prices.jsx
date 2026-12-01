@@ -10,6 +10,7 @@ import {
   InlineSpeakPill,
   FloatingSpeakFAB,
 } from "@/components/VoiceButtons";
+import { LoadingCardsSkeleton } from "@/components/LoadingScreen";
 
 const COMMODITY_META = [
   { name: "Wheat", hindi: "गेहूँ", aliases: ["wheat", "gehu", "गेहूं", "गेहूँ"] },
@@ -344,9 +345,7 @@ export default function Prices() {
 
             {/* 4-Column Crop Cards Grid */}
             {loading ? (
-              <div style={{ padding: "48px", textAlign: "center", color: "#4b5563", fontWeight: 600 }}>
-                Loading market prices...
-              </div>
+              <LoadingCardsSkeleton count={8} />
             ) : (
               <div
                 style={{
