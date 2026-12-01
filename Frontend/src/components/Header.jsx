@@ -33,13 +33,21 @@ export function Header() {
   const handleHeaderSpeak = () => {
     const path = location.pathname;
     if (path.startsWith("/find-mandi")) {
-      speakText(`${t.findMandiBanner}. ${t.stepLocation}, ${t.stepCrop}, ${t.stepTransport}`);
+      speakText(`${t.findMandiBanner}. ${t.stepLocation}, ${t.stepCrop}, ${t.stepTransport}`, {
+        englishFallback: "Find Best Mandi. Step 1: Your location. Step 2: Select crop. Step 3: Transport and distance.",
+      });
     } else if (path.startsWith("/prices")) {
-      speakText(`${t.pricesBanner}. ${t.topGainers}, ${t.topLosers}, ${t.allPrices}`);
+      speakText(`${t.pricesBanner}. ${t.topGainers}, ${t.topLosers}, ${t.allPrices}`, {
+        englishFallback: "Today's Market Prices. View top gainers, top losers, and all commodity prices.",
+      });
     } else if (path.startsWith("/weather")) {
-      speakText(`${t.weatherBanner}. ${t.forecast7Days}, ${t.farmingAdvisory}`);
+      speakText(`${t.weatherBanner}. ${t.forecast7Days}, ${t.farmingAdvisory}`, {
+        englishFallback: "Weather Forecast. View current weather, 7-day forecast, and farming advisory.",
+      });
     } else {
-      speakText(`${t.heroTitle}. ${t.heroSubtitle}`);
+      speakText(`${t.heroTitle}. ${t.heroSubtitle}`, {
+        englishFallback: `${t.heroSubtitle}. Choose Find Best Mandi or View Market Prices.`,
+      });
     }
   };
 

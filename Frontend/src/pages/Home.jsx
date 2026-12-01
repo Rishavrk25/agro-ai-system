@@ -3,6 +3,7 @@ import { Store, TrendingUp } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/context/LanguageContext";
+import { parseHomeVoiceIntent } from "@/utils/voiceHelpers";
 import {
   MandiShopIcon,
   ProfitChartIcon,
@@ -17,17 +18,13 @@ export default function Home() {
 
   const handleHeroVoice = () => {
     const started = startVoiceInput((transcript) => {
-      const q = transcript.toLowerCase();
-      if (q.includes("price") || q.includes("bhav") || q.includes("भाव") || q.includes("दाम") || q.includes("rate")) {
-        navigate("/prices");
-      } else if (q.includes("weather") || q.includes("mausam") || q.includes("मौसम") || q.includes("rain")) {
-        navigate("/weather");
-      } else {
-        navigate("/find-mandi");
-      }
+      const { path } = parseHomeVoiceIntent(transcript);
+      navigate(path);
     });
     if (!started) {
-      speakText(`${t.heroTitle}. ${t.ctaFindMandi}, ${t.ctaPrices}`);
+      speakText(`${t.heroTitle}. ${t.ctaFindMandi}, ${t.ctaPrices}`, {
+        englishFallback: `${t.heroSubtitle}. Tap Find Best Mandi or View Market Prices.`,
+      });
     }
   };
 
@@ -201,7 +198,10 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Floating Hero Speak Circle on Desktop */}
+            {/* Hero Speak Circle: centered below CTAs on mobile, right-aligned on desktop */}
+            <div className="flex justify-center mt-6 md:hidden">
+              <HeroSpeakCircle onClick={handleHeroVoice} size={92} />
+            </div>
             <div
               style={{
                 position: "absolute",

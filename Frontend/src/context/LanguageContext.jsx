@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
+import { selectBestVoice, pickSpeakableText } from "@/utils/voiceHelpers";
 
 export const LANGUAGES = [
   { code: "hi", native: "हिन्दी", english: "Hindi", label: "हिन्दी (Hindi)", speechLang: "hi-IN" },
@@ -359,6 +360,29 @@ export function LanguageProvider({ children }) {
     }
   });
   const [voiceToast, setVoiceToast] = useState(null);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const [voices, setVoices] = useState([]);
+
+  const recognitionRef = useRef(null);
+  const utteranceRef = useRef(null);
+  const toastTimerRef = useRef(null);
+  const speakTimerRef = useRef(null);
+  const keepAliveRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const loadVoices = () => {
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length > 0) setVoices(list);
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.("voiceschanged", loadVoices);
+    };
+  }, []);
 
   const changeLang = useCallback((code) => {
     setLang(code);
@@ -372,63 +396,217 @@ export function LanguageProvider({ children }) {
   const currentLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
   const t = TRANSLATIONS[lang] || TRANSLATIONS.hi;
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, durationMs = 3500) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setVoiceToast(msg);
-    setTimeout(() => setVoiceToast(null), 3500);
+    if (durationMs > 0) {
+      toastTimerRef.current = setTimeout(() => setVoiceToast(null), durationMs);
+    }
   }, []);
 
-  const speakText = useCallback(
-    (text) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        showToast("Audio playback is not supported in this browser.");
-        return;
-      }
+  const stopSpeaking = useCallback(() => {
+    if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
+    if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = currentLang.speechLang;
-        utterance.rate = 0.95;
-        window.speechSynthesis.speak(utterance);
       } catch {
-        showToast("Could not play audio.");
+        // ignore cancel errors
       }
+    }
+    utteranceRef.current = null;
+    setIsSpeaking(false);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        try {
+          recognitionRef.current.abort();
+        } catch {
+          // ignore
+        }
+      }
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+    setLiveTranscript("");
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+      stopListening();
+    };
+  }, [stopSpeaking, stopListening]);
+
+  const speakText = useCallback(
+    (text, options = {}) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        showToast("Audio playback is not supported in this browser.");
+        return false;
+      }
+
+      const englishFallback = options.englishFallback || "";
+      stopSpeaking();
+      if (isListening) stopListening();
+
+      speakTimerRef.current = setTimeout(() => {
+        try {
+          const synth = window.speechSynthesis;
+          const available = voices.length > 0 ? voices : synth.getVoices();
+          const { voice, isRegional } = selectBestVoice(available, currentLang.speechLang);
+          const speakable = pickSpeakableText(text, englishFallback, isRegional);
+
+          if (!speakable) {
+            showToast("Nothing to read aloud.");
+            return;
+          }
+
+          const utterance = new SpeechSynthesisUtterance(speakable);
+          utterance.lang = voice?.lang || (isRegional ? currentLang.speechLang : "en-IN");
+          if (voice) utterance.voice = voice;
+          utterance.rate = 0.95;
+
+          utterance.onstart = () => {
+            setIsSpeaking(true);
+            keepAliveRef.current = setInterval(() => {
+              if (synth.paused) synth.resume();
+            }, 8000);
+          };
+          utterance.onend = () => {
+            if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+            utteranceRef.current = null;
+            setIsSpeaking(false);
+          };
+          utterance.onerror = (ev) => {
+            if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+            utteranceRef.current = null;
+            setIsSpeaking(false);
+            if (ev?.error !== "interrupted" && ev?.error !== "canceled") {
+              showToast("Could not play audio on this device.");
+            }
+          };
+
+          // Retain reference to prevent Chrome GC bug mid-utterance
+          utteranceRef.current = utterance;
+          synth.resume();
+          synth.speak(utterance);
+        } catch {
+          setIsSpeaking(false);
+          showToast("Could not play audio.");
+        }
+      }, 60);
+
+      return true;
     },
-    [currentLang.speechLang, showToast]
+    [currentLang.speechLang, isListening, showToast, stopListening, stopSpeaking, voices]
   );
 
   const startVoiceInput = useCallback(
-    (onResult) => {
+    (onResult, options = {}) => {
       if (typeof window === "undefined") return false;
+
+      if (isListening) {
+        stopListening();
+        return true;
+      }
+
+      if (!window.isSecureContext) {
+        showToast("Voice typing requires HTTPS or localhost.");
+        return false;
+      }
+
       const SpeechRecognition =
         window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast("Voice input works best in Chrome / Edge.");
+        showToast("Voice typing requires Chrome, Edge, or Safari.");
         return false;
       }
+
+      stopSpeaking();
+
       try {
         const recognition = new SpeechRecognition();
-        recognition.lang = currentLang.speechLang;
-        recognition.interimResults = false;
+        recognition.lang = options.lang || currentLang.speechLang;
+        recognition.interimResults = true;
         recognition.maxAlternatives = 1;
-        showToast("Listening... Speak now");
+        recognition.continuous = false;
+
+        let gotFinal = false;
+
+        recognition.onstart = () => {
+          setIsListening(true);
+          setLiveTranscript("");
+          setVoiceToast(null);
+        };
+
         recognition.onresult = (event) => {
-          const transcript = event.results?.[0]?.[0]?.transcript || "";
-          if (transcript) {
-            setVoiceToast(null);
-            onResult(transcript);
+          let interim = "";
+          let finalText = "";
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const chunk = event.results[i][0]?.transcript || "";
+            if (event.results[i].isFinal) {
+              finalText += chunk;
+            } else {
+              interim += chunk;
+            }
+          }
+          const preview = (finalText || interim).trim();
+          if (preview) {
+            setLiveTranscript(preview);
+            if (options.onInterim && !finalText) {
+              options.onInterim(preview);
+            }
+          }
+          if (finalText.trim()) {
+            gotFinal = true;
+            setIsListening(false);
+            setLiveTranscript("");
+            recognitionRef.current = null;
+            onResult(finalText.trim());
           }
         };
-        recognition.onerror = () => {
-          showToast("Could not hear clearly. Please try again.");
+
+        recognition.onerror = (event) => {
+          setIsListening(false);
+          setLiveTranscript("");
+          recognitionRef.current = null;
+          const code = event?.error;
+          if (code === "aborted") return;
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            showToast("Microphone blocked. Allow mic permission in browser.", 4500);
+          } else if (code === "audio-capture") {
+            showToast("No microphone found on this device.", 4500);
+          } else if (code === "no-speech") {
+            showToast("No speech heard. Please try speaking again.", 3500);
+          } else if (code === "network") {
+            showToast("Speech service needs an active internet connection.", 4500);
+          } else {
+            showToast("Could not hear clearly. Please try again.");
+          }
         };
+
+        recognition.onend = () => {
+          if (!gotFinal) {
+            setIsListening(false);
+            setLiveTranscript("");
+            recognitionRef.current = null;
+          }
+        };
+
+        recognitionRef.current = recognition;
         recognition.start();
         return true;
       } catch {
-        showToast("Microphone permission is needed to speak.");
+        setIsListening(false);
+        showToast("Could not start microphone.");
         return false;
       }
     },
-    [currentLang.speechLang, showToast]
+    [currentLang.speechLang, isListening, showToast, stopListening, stopSpeaking]
   );
 
   return (
@@ -439,28 +617,71 @@ export function LanguageProvider({ children }) {
         setLang: changeLang,
         t,
         speakText,
+        stopSpeaking,
+        isSpeaking,
         startVoiceInput,
+        stopListening,
+        isListening,
+        liveTranscript,
         voiceToast,
       }}
     >
       {children}
-      {voiceToast && (
+
+      {/* Active Listening / Speaking / Toast Status Pill */}
+      {(isListening || isSpeaking || voiceToast) && (
         <div
           style={{
             position: "fixed",
-            bottom: "92px",
-            right: "24px",
+            bottom: "108px",
+            right: "20px",
             zIndex: 90,
-            background: "#14532d",
-            color: "white",
-            padding: "10px 18px",
+            background: isListening ? "#ea580c" : "#14532d",
+            color: "#ffffff",
+            padding: "10px 16px",
             borderRadius: "999px",
             fontSize: "13px",
-            fontWeight: 600,
-            boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
+            fontWeight: 700,
+            boxShadow: "0 10px 28px rgba(0,0,0,0.24)",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            maxWidth: "300px",
           }}
         >
-          {voiceToast}
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {isListening
+              ? liveTranscript
+                ? `🎙️ "${liveTranscript}"`
+                : "🎙️ Listening... Speak now"
+              : isSpeaking
+              ? "🔊 Speaking..."
+              : voiceToast}
+          </span>
+          {(isListening || isSpeaking) && (
+            <button
+              type="button"
+              onClick={isListening ? stopListening : stopSpeaking}
+              aria-label="Stop"
+              style={{
+                border: "none",
+                background: "rgba(255,255,255,0.22)",
+                color: "#ffffff",
+                borderRadius: "999px",
+                width: "22px",
+                height: "22px",
+                fontSize: "12px",
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              ✕
+            </button>
+          )}
         </div>
       )}
     </LanguageContext.Provider>

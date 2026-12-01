@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { MapPin, Navigation, Loader2 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/context/LanguageContext";
+import { extractSpokenCity } from "@/utils/voiceHelpers";
 import {
   WeatherIllustration,
   DropletMetricIcon,
@@ -82,7 +84,9 @@ function formatDayLabels(dateString) {
 
 export default function Weather() {
   const { t, speakText } = useLanguage();
-  const [location, setLocation] = useState("New Delhi");
+  const [searchParams] = useSearchParams();
+  const initialCity = searchParams.get("city");
+  const [location, setLocation] = useState(initialCity || "New Delhi");
   const [currentWeather, setCurrentWeather] = useState(defaultCurrentWeather);
   const [forecast, setForecast] = useState(defaultForecast);
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
@@ -174,8 +178,15 @@ export default function Weather() {
     );
   };
 
+  useEffect(() => {
+    if (initialCity) {
+      fetchWeather(initialCity);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCity]);
+
   const handleVoiceCity = (transcript) => {
-    const city = transcript.trim();
+    const city = extractSpokenCity(transcript) || transcript.trim();
     if (city) {
       setLocation(city);
       fetchWeather(city);
@@ -186,6 +197,7 @@ export default function Weather() {
     {
       title: `${t.irrigationTitle} / Irrigation Advisory`,
       msg: `${t.irrigationMsg} / Good time to irrigate.`,
+      enSpeech: "Irrigation Advisory. Good time to irrigate.",
       bg: "#e6f3fc",
       border: "#b8dcf5",
       icon: <WateringCanIcon size={46} />,
@@ -193,6 +205,7 @@ export default function Weather() {
     {
       title: `${t.protectionTitle} / Crop Protection`,
       msg: `${t.protectionMsg} / Protect crops against pests.`,
+      enSpeech: "Crop Protection. Protect crops against pests.",
       bg: "#fef2d2",
       border: "#f3d58b",
       icon: <AlertShieldIcon size={46} />,
@@ -200,6 +213,7 @@ export default function Weather() {
     {
       title: `${t.harvestTitle} / Harvest Window`,
       msg: `${t.harvestMsg} / Good harvest window.`,
+      enSpeech: "Harvest Window. Good harvest window.",
       bg: "#e2f5e6",
       border: "#a6dbb2",
       icon: <HarvestWheatIcon size={46} />,
@@ -309,7 +323,10 @@ export default function Weather() {
                 </button>
               </div>
 
-              <InlineSpeakPill onTranscript={handleVoiceCity} />
+              <InlineSpeakPill
+                onInterim={(val) => setLocation(extractSpokenCity(val) || val)}
+                onTranscript={handleVoiceCity}
+              />
 
               <button
                 type="submit"
@@ -524,6 +541,7 @@ export default function Weather() {
                 <AudioSpeakerButton
                   size={28}
                   text={advisories.map((a) => `${a.title}: ${a.msg}`).join(". ")}
+                  englishText={advisories.map((a) => a.enSpeech).join(" ")}
                 />
               </div>
 
@@ -559,7 +577,11 @@ export default function Weather() {
                         </div>
                       </div>
                     </div>
-                    <AudioSpeakerButton size={30} text={`${adv.title}. ${adv.msg}`} />
+                    <AudioSpeakerButton
+                      size={30}
+                      text={`${adv.title}. ${adv.msg}`}
+                      englishText={adv.enSpeech}
+                    />
                   </div>
                 ))}
               </div>
@@ -569,6 +591,7 @@ export default function Weather() {
       </main>
 
       <FloatingSpeakFAB
+        onInterim={(val) => setLocation(extractSpokenCity(val) || val)}
         onTranscript={handleVoiceCity}
         onFallbackAction={() => speakText(`${currentWeather.location}: ${currentWeather.temperature} degrees`)}
       />

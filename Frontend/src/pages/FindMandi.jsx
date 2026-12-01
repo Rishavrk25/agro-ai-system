@@ -1,32 +1,24 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PhoneCall } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MandiRecommendationForm } from "@/components/MandiRecommendationForm";
 import { useLanguage } from "@/context/LanguageContext";
 import { AudioSpeakerButton, FloatingSpeakFAB } from "@/components/VoiceButtons";
-
-const VOICE_CROP_ALIASES = [
-  { match: ["wheat", "gehu", "गेहूं", "गेहूँ"], value: "Wheat" },
-  { match: ["rice", "paddy", "dhan", "धान", "चावल"], value: "Rice" },
-  { match: ["potato", "aloo", "आलू"], value: "Potato" },
-  { match: ["tomato", "tamatar", "टमाटर"], value: "Tomato" },
-  { match: ["onion", "pyaz", "प्याज"], value: "Onion" },
-  { match: ["cotton", "kapas", "कपास"], value: "Cotton" },
-  { match: ["maize", "makka", "मक्का"], value: "Maize" },
-];
+import { matchSpokenCrop, extractSpokenQuantity } from "@/utils/voiceHelpers";
 
 export default function FindMandi() {
   const { t, speakText } = useLanguage();
-  const [voiceCrop, setVoiceCrop] = useState(null);
+  const [searchParams] = useSearchParams();
+  const initialCrop = searchParams.get("crop");
+  const [voicePatch, setVoicePatch] = useState(null);
 
   const handleVoiceTranscript = (transcript) => {
-    const lower = transcript.toLowerCase();
-    const matched = VOICE_CROP_ALIASES.find((c) =>
-      c.match.some((kw) => lower.includes(kw))
-    );
-    if (matched) {
-      setVoiceCrop(matched.value);
+    const commodity = matchSpokenCrop(transcript);
+    const quantity = extractSpokenQuantity(transcript);
+    if (commodity || quantity) {
+      setVoicePatch({ commodity, quantity, _ts: Date.now() });
     }
   };
 
@@ -62,6 +54,7 @@ export default function FindMandi() {
               variant="yellow"
               size={34}
               text={`${t.findMandiBanner}. ${t.stepLocation}, ${t.stepCrop}, ${t.stepTransport}`}
+              englishText="Find Best Mandi. Step 1: Enter your location. Step 2: Choose your crop and quantity. Step 3: Select transport and distance."
             />
           </div>
         </section>
@@ -77,7 +70,7 @@ export default function FindMandi() {
               }}
               className="grid-cols-1 lg:grid-cols-[1fr_240px]"
             >
-              <MandiRecommendationForm key={voiceCrop || "default"} externalCropHint={voiceCrop} />
+              <MandiRecommendationForm externalCropHint={initialCrop} voicePatch={voicePatch} />
 
               {/* Right Green Help Card */}
               <aside>
@@ -144,7 +137,11 @@ export default function FindMandi() {
 
       <FloatingSpeakFAB
         onTranscript={handleVoiceTranscript}
-        onFallbackAction={() => speakText(`${t.stepLocation}, ${t.stepCrop}`)}
+        onFallbackAction={() =>
+          speakText(`${t.stepLocation}, ${t.stepCrop}`, {
+            englishFallback: "Enter your location and select your crop.",
+          })
+        }
       />
       <Footer />
     </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
@@ -17,7 +17,7 @@ import {
   TruckCartoonIcon,
   SnowflakeCartoonIcon,
 } from "@/components/CropIcons";
-import { AudioSpeakerButton } from "@/components/VoiceButtons";
+import { AudioSpeakerButton, InputMicButton } from "@/components/VoiceButtons";
 
 const QUICK_CROPS = [
   { value: "Wheat", label: "गेहूँ", en: "Wheat" },
@@ -34,7 +34,7 @@ const QUALITY_CARDS = [
   { value: "C", label: "Poor", tone: "poor", activeBg: "#fee2e2", activeBorder: "#dc2626" },
 ];
 
-export function MandiRecommendationForm({ externalCropHint }) {
+export function MandiRecommendationForm({ externalCropHint, voicePatch }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [isLoading, setIsLoading] = useState(false);
@@ -50,6 +50,15 @@ export function MandiRecommendationForm({ externalCropHint }) {
     quantity: 10,
     maxRadius: 100,
   });
+
+  useEffect(() => {
+    if (!voicePatch) return;
+    setFormData((prev) => ({
+      ...prev,
+      ...(voicePatch.commodity ? { commodity: voicePatch.commodity } : {}),
+      ...(voicePatch.quantity ? { quantity: voicePatch.quantity } : {}),
+    }));
+  }, [voicePatch]);
 
   const updateField = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -155,7 +164,11 @@ export function MandiRecommendationForm({ externalCropHint }) {
           <h2 style={{ fontSize: "17px", fontWeight: 800, color: "#111827", margin: 0 }}>
             {t.stepLocation}
           </h2>
-          <AudioSpeakerButton text={`${t.stepLocation}. ${t.autoDetect}`} size={28} />
+          <AudioSpeakerButton
+            text={`${t.stepLocation}. ${t.autoDetect}`}
+            englishText="Step 1: Your Location. Tap Auto-Detect Location or enter village, district, and state."
+            size={28}
+          />
         </div>
 
         <div
@@ -218,18 +231,34 @@ export function MandiRecommendationForm({ externalCropHint }) {
               placeholder={t.villagePlaceholder}
               value={formData.village}
               onChange={(e) => updateField("village", e.target.value)}
-              style={{ ...creamInputStyle, paddingLeft: "36px" }}
+              style={{ ...creamInputStyle, paddingLeft: "36px", paddingRight: "42px" }}
             />
+            <div style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)" }}>
+              <InputMicButton
+                label="Speak village name"
+                onInterim={(val) => updateField("village", val)}
+                onTranscript={(val) => updateField("village", val)}
+              />
+            </div>
           </div>
 
-          <input
-            type="text"
-            required
-            placeholder={t.districtPlaceholder}
-            value={formData.district}
-            onChange={(e) => updateField("district", e.target.value)}
-            style={creamInputStyle}
-          />
+          <div style={{ position: "relative" }}>
+            <input
+              type="text"
+              required
+              placeholder={t.districtPlaceholder}
+              value={formData.district}
+              onChange={(e) => updateField("district", e.target.value)}
+              style={{ ...creamInputStyle, paddingRight: "42px" }}
+            />
+            <div style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)" }}>
+              <InputMicButton
+                label="Speak district name"
+                onInterim={(val) => updateField("district", val)}
+                onTranscript={(val) => updateField("district", val)}
+              />
+            </div>
+          </div>
 
           <select
             required
@@ -253,7 +282,11 @@ export function MandiRecommendationForm({ externalCropHint }) {
           <h2 style={{ fontSize: "17px", fontWeight: 800, color: "#111827", margin: 0 }}>
             {t.stepCrop}
           </h2>
-          <AudioSpeakerButton text={`${t.stepCrop}. ${formData.commodity}, ${formData.quantity} ${t.quintal}`} size={28} />
+          <AudioSpeakerButton
+            text={`${t.stepCrop}. ${formData.commodity}, ${formData.quantity} ${t.quintal}`}
+            englishText={`Step 2: Select Crop. Currently selected ${formData.commodity}, ${formData.quantity} quintals.`}
+            size={28}
+          />
         </div>
 
         <div
@@ -472,7 +505,11 @@ export function MandiRecommendationForm({ externalCropHint }) {
           <h2 style={{ fontSize: "17px", fontWeight: 800, color: "#111827", margin: 0 }}>
             {t.stepTransport}
           </h2>
-          <AudioSpeakerButton text={`${t.stepTransport}. ${t.distanceRange} ${formData.maxRadius} km`} size={28} />
+          <AudioSpeakerButton
+            text={`${t.stepTransport}. ${t.distanceRange} ${formData.maxRadius} km`}
+            englishText={`Step 3: Transport and Distance. Search radius ${formData.maxRadius} kilometers.`}
+            size={28}
+          />
         </div>
 
         <div

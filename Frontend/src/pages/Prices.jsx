@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { Search, RefreshCw, Activity } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -11,25 +12,12 @@ import {
   FloatingSpeakFAB,
 } from "@/components/VoiceButtons";
 import { LoadingCardsSkeleton } from "@/components/LoadingScreen";
-
-const COMMODITY_META = [
-  { name: "Wheat", hindi: "गेहूँ", aliases: ["wheat", "gehu", "गेहूं", "गेहूँ"] },
-  { name: "Rice", hindi: "धान", aliases: ["rice", "paddy", "dhan", "धान", "चावल"] },
-  { name: "Maize", hindi: "मक्का", aliases: ["maize", "makka", "मक्का"] },
-  { name: "Bajra", hindi: "बाजरा", aliases: ["bajra", "बाजरा"] },
-  { name: "Gram", hindi: "चना", aliases: ["gram", "chana", "चना"] },
-  { name: "Soybean", hindi: "सोयाबीन", aliases: ["soybean", "soyabean", "सोयाबीन"] },
-  { name: "Cotton", hindi: "कपास", aliases: ["cotton", "kapas", "कपास"] },
-  { name: "Groundnut", hindi: "मूंगफली", aliases: ["groundnut", "peanut", "मूंगफली"] },
-  { name: "Mustard", hindi: "सरसों", aliases: ["mustard", "sarson", "सरसों"] },
-  { name: "Onion", hindi: "प्याज", aliases: ["onion", "pyaz", "प्याज"] },
-  { name: "Potato", hindi: "आलू", aliases: ["potato", "aloo", "आलू"] },
-  { name: "Tomato", hindi: "टमाटर", aliases: ["tomato", "tamatar", "टमाटर"] },
-];
+import { COMMODITY_VOICE_META, matchSpokenCrop } from "@/utils/voiceHelpers";
 
 export default function Prices() {
   const { t, speakText } = useLanguage();
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pricesData, setPricesData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +29,7 @@ export default function Prices() {
       if (res.data.success) {
         const fetchedPrices = res.data.data.prices || [];
         const merged = fetchedPrices.map((fp) => {
-          const info = COMMODITY_META.find((i) => i.name === fp.name);
+          const info = COMMODITY_VOICE_META.find((i) => i.name === fp.name);
           return {
             ...fp,
             hindi: info?.hindi || fp.name,
@@ -63,12 +51,8 @@ export default function Prices() {
   }, []);
 
   const handleVoiceSearch = (transcript) => {
-    const clean = transcript.trim();
-    const lower = clean.toLowerCase();
-    const matched = COMMODITY_META.find((c) =>
-      c.aliases.some((alias) => lower.includes(alias))
-    );
-    setSearchTerm(matched ? matched.name : clean);
+    const matched = matchSpokenCrop(transcript);
+    setSearchTerm(matched || transcript.trim());
   };
 
   const filtered = pricesData.filter((c) => {
@@ -142,6 +126,7 @@ export default function Prices() {
                 variant="yellow"
                 size={34}
                 text={`${t.pricesBanner}. ${pricesData.length} crops available.`}
+                englishText={`Today's Market Prices. ${pricesData.length} crops available.`}
               />
             </div>
 
@@ -210,7 +195,10 @@ export default function Prices() {
                 />
               </div>
 
-              <InlineSpeakPill onTranscript={handleVoiceSearch} />
+              <InlineSpeakPill
+                onInterim={(val) => setSearchTerm(matchSpokenCrop(val) || val)}
+                onTranscript={handleVoiceSearch}
+              />
             </div>
 
             {/* Top Gainers / Top Losers Banners */}
@@ -340,6 +328,7 @@ export default function Prices() {
               <AudioSpeakerButton
                 size={30}
                 text={`${t.allPrices}. ${filtered.slice(0, 4).map((c) => `${c.name} ${c.price} rupees`).join(", ")}`}
+                englishText={`All Commodity Prices. ${filtered.slice(0, 4).map((c) => `${c.name} ${c.price} rupees per quintal`).join(", ")}`}
               />
             </div>
 
@@ -409,6 +398,7 @@ export default function Prices() {
                         <AudioSpeakerButton
                           size={32}
                           text={`${c.hindi} ${c.name}, ${c.price} rupees per quintal`}
+                          englishText={`${c.name}, ${c.price} rupees per quintal`}
                         />
                       </div>
                     </div>
@@ -437,8 +427,11 @@ export default function Prices() {
       </main>
 
       <FloatingSpeakFAB
+        onInterim={(val) => setSearchTerm(matchSpokenCrop(val) || val)}
         onTranscript={handleVoiceSearch}
-        onFallbackAction={() => speakText(t.pricesBanner)}
+        onFallbackAction={() =>
+          speakText(t.pricesBanner, { englishFallback: "Today's Market Prices" })
+        }
       />
       <Footer />
     </div>
