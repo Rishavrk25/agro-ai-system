@@ -1,11 +1,15 @@
 import { MapPin, TrendingUp, Clock, ArrowRight, Trophy, CheckCircle } from "lucide-react";
 import { AudioSpeakerButton } from "@/components/VoiceButtons";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatMandiCardSpeech } from "@/utils/voiceHelpers";
 
 export function MandiResultCard({ mandi, isSelected, onSelect }) {
+  const { lang } = useLanguage();
   const isTopRecommendation = mandi.rank === 1;
   const isDelayRecommended = mandi.decision === "Delay Shipment";
 
-  const speechSummary = `${mandi.mandiName} mandi, ${mandi.distanceKm} kilometers away. Estimated net profit ${mandi.netProfit} rupees. Current price ${mandi.modalPrice} rupees per quintal. Recommendation: ${isDelayRecommended ? "Wait 1 Week" : "Sell Now"}.`;
+  const speechSummary = formatMandiCardSpeech(mandi, lang);
+  const englishSummary = `${mandi.mandiName} mandi, ${mandi.distanceKm} kilometers away. Estimated net profit ${mandi.netProfit} rupees. Current price ${mandi.modalPrice} rupees per quintal. Recommendation: ${isDelayRecommended ? "Wait 1 Week" : "Sell Now"}.`;
 
   return (
     <div
@@ -103,6 +107,7 @@ export function MandiResultCard({ mandi, isSelected, onSelect }) {
           variant={isTopRecommendation ? "yellow" : "soft"}
           size={30}
           text={speechSummary}
+          englishText={englishSummary}
         />
       </div>
 

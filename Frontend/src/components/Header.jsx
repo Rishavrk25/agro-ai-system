@@ -45,7 +45,7 @@ export function Header() {
         englishFallback: "Weather Forecast. View current weather, 7-day forecast, and farming advisory.",
       });
     } else {
-      speakText(`${t.heroTitle}. ${t.heroSubtitle}`, {
+      speakText(`${t.heroTitle}. ${t.ctaFindMandi}, ${t.ctaPrices}`, {
         englishFallback: `${t.heroSubtitle}. Choose Find Best Mandi or View Market Prices.`,
       });
     }

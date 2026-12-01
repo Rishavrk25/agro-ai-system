@@ -5,7 +5,7 @@ import { MapPin, Navigation, Loader2 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/context/LanguageContext";
-import { extractSpokenCity } from "@/utils/voiceHelpers";
+import { extractSpokenCity, formatWeatherSpeech } from "@/utils/voiceHelpers";
 import {
   WeatherIllustration,
   DropletMetricIcon,
@@ -82,7 +82,7 @@ function formatDayLabels(dateString) {
 }
 
 export default function Weather() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [searchParams] = useSearchParams();
   const initialCity = searchParams.get("city");
   const [location, setLocation] = useState(initialCity || "New Delhi");
@@ -250,7 +250,8 @@ export default function Weather() {
             <AudioSpeakerButton
               variant="yellow"
               size={34}
-              text={`${currentWeather.location}: ${currentWeather.temperature} degrees, ${currentWeather.condition}`}
+              text={formatWeatherSpeech(currentWeather.location, currentWeather.temperature, currentWeather.humidity, lang)}
+              englishText={`${currentWeather.location}: ${currentWeather.temperature} degrees, ${currentWeather.condition}`}
             />
           </div>
         </section>
@@ -411,7 +412,8 @@ export default function Weather() {
                     <AudioSpeakerButton
                       variant="yellow"
                       size={28}
-                      text={`${currentWeather.location}: ${currentWeather.temperature} degrees Celsius, ${currentWeather.condition}, Humidity ${currentWeather.humidity} percent`}
+                      text={formatWeatherSpeech(currentWeather.location, currentWeather.temperature, currentWeather.humidity, lang)}
+                      englishText={`${currentWeather.location}: ${currentWeather.temperature} degrees Celsius, ${currentWeather.condition}, Humidity ${currentWeather.humidity} percent`}
                     />
                   </div>
                 </div>

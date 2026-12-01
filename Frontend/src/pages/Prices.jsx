@@ -11,10 +11,10 @@ import {
   InlineSpeakPill,
 } from "@/components/VoiceButtons";
 import { LoadingCardsSkeleton } from "@/components/LoadingScreen";
-import { COMMODITY_VOICE_META, matchSpokenCrop } from "@/utils/voiceHelpers";
+import { COMMODITY_VOICE_META, matchSpokenCrop, formatPriceSpeech, getLocalizedCropName } from "@/utils/voiceHelpers";
 
 export default function Prices() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -326,7 +326,7 @@ export default function Prices() {
               </h2>
               <AudioSpeakerButton
                 size={30}
-                text={`${t.allPrices}. ${filtered.slice(0, 4).map((c) => `${c.name} ${c.price} rupees`).join(", ")}`}
+                text={`${t.allPrices}. ${filtered.slice(0, 4).map((c) => formatPriceSpeech(c.name, c.price, lang)).join(". ")}`}
                 englishText={`All Commodity Prices. ${filtered.slice(0, 4).map((c) => `${c.name} ${c.price} rupees per quintal`).join(", ")}`}
               />
             </div>
@@ -373,7 +373,7 @@ export default function Prices() {
                       <CropIllustration name={c.name} size={92} rounded="14px" />
 
                       <div style={{ fontSize: "17px", fontWeight: 800, color: "#111827", marginTop: "4px" }}>
-                        {c.hindi} <span style={{ fontWeight: 600, color: "#374151" }}>({c.name})</span>
+                        {getLocalizedCropName(c.name, lang)} <span style={{ fontWeight: 600, color: "#374151" }}>({c.name})</span>
                       </div>
 
                       <div style={{ fontSize: "19px", fontWeight: 900, color: "#111827" }}>
@@ -396,7 +396,7 @@ export default function Prices() {
                       <div style={{ marginTop: "4px" }}>
                         <AudioSpeakerButton
                           size={32}
-                          text={`${c.hindi} ${c.name}, ${c.price} rupees per quintal`}
+                          text={formatPriceSpeech(c.name, c.price, lang)}
                           englishText={`${c.name}, ${c.price} rupees per quintal`}
                         />
                       </div>

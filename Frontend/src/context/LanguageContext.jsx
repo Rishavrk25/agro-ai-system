@@ -367,6 +367,7 @@ export function LanguageProvider({ children }) {
 
   const recognitionRef = useRef(null);
   const utteranceRef = useRef(null);
+  const audioRef = useRef(null);
   const toastTimerRef = useRef(null);
   const speakTimerRef = useRef(null);
   const keepAliveRef = useRef(null);
@@ -407,6 +408,15 @@ export function LanguageProvider({ children }) {
   const stopSpeaking = useCallback(() => {
     if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
     if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+    if (audioRef.current) {
+      try {
+        audioRef.current.pause();
+        audioRef.current.src = "";
+      } catch {
+        // ignore audio stop errors
+      }
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -442,67 +452,119 @@ export function LanguageProvider({ children }) {
     };
   }, [stopSpeaking, stopListening]);
 
-  const speakText = useCallback(
-    (text, options = {}) => {
+  const speakViaBrowser = useCallback(
+    (text, englishFallback, targetVoice, isRegional) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
         showToast("Audio playback is not supported in this browser.");
-        return false;
+        setIsSpeaking(false);
+        return;
       }
+      try {
+        const synth = window.speechSynthesis;
+        const speakable = pickSpeakableText(text, englishFallback, isRegional);
+        if (!speakable) {
+          setIsSpeaking(false);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(speakable);
+        utterance.lang = targetVoice?.lang || (isRegional ? currentLang.speechLang : "en-IN");
+        if (targetVoice) utterance.voice = targetVoice;
+        utterance.rate = 0.95;
+
+        utterance.onstart = () => {
+          setIsSpeaking(true);
+          keepAliveRef.current = setInterval(() => {
+            if (synth.paused) synth.resume();
+          }, 8000);
+        };
+        utterance.onend = () => {
+          if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+          utteranceRef.current = null;
+          setIsSpeaking(false);
+        };
+        utterance.onerror = (ev) => {
+          if (keepAliveRef.current) clearInterval(keepAliveRef.current);
+          utteranceRef.current = null;
+          setIsSpeaking(false);
+          if (ev?.error !== "interrupted" && ev?.error !== "canceled") {
+            showToast("Could not play audio on this device.");
+          }
+        };
+
+        utteranceRef.current = utterance;
+        synth.resume();
+        synth.speak(utterance);
+      } catch {
+        setIsSpeaking(false);
+        showToast("Could not play audio.");
+      }
+    },
+    [currentLang.speechLang, showToast]
+  );
+
+  const speakText = useCallback(
+    (text, options = {}) => {
+      if (typeof window === "undefined") return false;
+      const cleanText = String(text || "").trim();
+      if (!cleanText) return false;
 
       const englishFallback = options.englishFallback || "";
       stopSpeaking();
       if (isListening) stopListening();
 
-      speakTimerRef.current = setTimeout(() => {
+      const synthVoices =
+        "speechSynthesis" in window
+          ? voices.length > 0
+            ? voices
+            : window.speechSynthesis.getVoices()
+          : [];
+      const { voice, isRegional } = selectBestVoice(synthVoices, currentLang.speechLang);
+
+      // Use native OS voice if an authentic regional voice for the selected language exists
+      if (isRegional && voice && "speechSynthesis" in window) {
+        speakTimerRef.current = setTimeout(() => {
+          speakViaBrowser(cleanText, englishFallback, voice, true);
+        }, 60);
+        return true;
+      }
+
+      // Otherwise use backend regional TTS MP3 stream so Hindi, Punjabi, Marathi, Tamil, Telugu, Bengali work everywhere
+      const apiBase = import.meta.env.VITE_API_URL;
+      if (apiBase && typeof Audio !== "undefined") {
         try {
-          const synth = window.speechSynthesis;
-          const available = voices.length > 0 ? voices : synth.getVoices();
-          const { voice, isRegional } = selectBestVoice(available, currentLang.speechLang);
-          const speakable = pickSpeakableText(text, englishFallback, isRegional);
+          const ttsUrl = `${apiBase}/tts?lang=${encodeURIComponent(currentLang.code)}&text=${encodeURIComponent(cleanText)}`;
+          const audio = new Audio(ttsUrl);
+          audioRef.current = audio;
+          setIsSpeaking(true);
 
-          if (!speakable) {
-            showToast("Nothing to read aloud.");
-            return;
+          audio.onended = () => {
+            if (audioRef.current === audio) audioRef.current = null;
+            setIsSpeaking(false);
+          };
+          audio.onerror = () => {
+            if (audioRef.current === audio) audioRef.current = null;
+            speakViaBrowser(cleanText, englishFallback, voice, false);
+          };
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              if (audioRef.current === audio) audioRef.current = null;
+              speakViaBrowser(cleanText, englishFallback, voice, false);
+            });
           }
-
-          const utterance = new SpeechSynthesisUtterance(speakable);
-          utterance.lang = voice?.lang || (isRegional ? currentLang.speechLang : "en-IN");
-          if (voice) utterance.voice = voice;
-          utterance.rate = 0.95;
-
-          utterance.onstart = () => {
-            setIsSpeaking(true);
-            keepAliveRef.current = setInterval(() => {
-              if (synth.paused) synth.resume();
-            }, 8000);
-          };
-          utterance.onend = () => {
-            if (keepAliveRef.current) clearInterval(keepAliveRef.current);
-            utteranceRef.current = null;
-            setIsSpeaking(false);
-          };
-          utterance.onerror = (ev) => {
-            if (keepAliveRef.current) clearInterval(keepAliveRef.current);
-            utteranceRef.current = null;
-            setIsSpeaking(false);
-            if (ev?.error !== "interrupted" && ev?.error !== "canceled") {
-              showToast("Could not play audio on this device.");
-            }
-          };
-
-          // Retain reference to prevent Chrome GC bug mid-utterance
-          utteranceRef.current = utterance;
-          synth.resume();
-          synth.speak(utterance);
+          return true;
         } catch {
-          setIsSpeaking(false);
-          showToast("Could not play audio.");
+          // Fall through to browser speechSynthesis fallback
         }
-      }, 60);
+      }
 
+      speakTimerRef.current = setTimeout(() => {
+        speakViaBrowser(cleanText, englishFallback, voice, isRegional);
+      }, 60);
       return true;
     },
-    [currentLang.speechLang, isListening, showToast, stopListening, stopSpeaking, voices]
+    [currentLang.code, currentLang.speechLang, isListening, speakViaBrowser, stopListening, stopSpeaking, voices]
   );
 
   const startVoiceInput = useCallback(

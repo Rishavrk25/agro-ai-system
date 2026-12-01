@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { INDIAN_STATES, COMMODITIES } from "@/utils/constants";
 import { useLanguage } from "@/context/LanguageContext";
+import { getLocalizedCropName } from "@/utils/voiceHelpers";
 import {
   CropIllustration,
   LeafFreshIcon,
@@ -36,7 +37,7 @@ const QUALITY_CARDS = [
 
 export function MandiRecommendationForm({ externalCropHint, voicePatch }) {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [isLoading, setIsLoading] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
   const [formData, setFormData] = useState({
@@ -283,7 +284,7 @@ export function MandiRecommendationForm({ externalCropHint, voicePatch }) {
             {t.stepCrop}
           </h2>
           <AudioSpeakerButton
-            text={`${t.stepCrop}. ${formData.commodity}, ${formData.quantity} ${t.quintal}`}
+            text={`${t.stepCrop}. ${getLocalizedCropName(formData.commodity, lang)}, ${formData.quantity} ${t.quintal}`}
             englishText={`Step 2: Select Crop. Currently selected ${formData.commodity}, ${formData.quantity} quintals.`}
             size={28}
           />

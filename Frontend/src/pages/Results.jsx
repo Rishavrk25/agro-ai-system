@@ -16,10 +16,13 @@ import { MandiResultCard } from "@/components/MandiResultCard";
 import { ResultsSummary } from "@/components/ResultsSummary";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { AudioSpeakerButton } from "@/components/VoiceButtons";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatResultsSummarySpeech } from "@/utils/voiceHelpers";
 import { recommendMandi } from "@/services/api";
 
 export default function Results() {
   const navigate = useNavigate();
+  const { lang } = useLanguage();
   const [formData, setFormData] = useState(null);
   const [results, setResults] = useState([]);
   const [selectedMandi, setSelectedMandi] = useState(null);
@@ -231,7 +234,13 @@ export default function Results() {
   ];
 
   const topMandi = results[0];
-  const summaryVoiceText = topMandi
+  const summaryVoiceText = formatResultsSummarySpeech(
+    results.length,
+    formData.commodity,
+    topMandi,
+    lang
+  );
+  const summaryEnglishText = topMandi
     ? `Found ${results.length} mandis for ${formData.commodity}. Best mandi is ${topMandi.mandiName}, ${topMandi.distanceKm} kilometers away, estimated net profit ${topMandi.netProfit} rupees.`
     : `No mandis found for ${formData.commodity}.`;
 
@@ -303,6 +312,7 @@ export default function Results() {
                 variant="yellow"
                 size={34}
                 text={summaryVoiceText}
+                englishText={summaryEnglishText}
               />
             </div>
 

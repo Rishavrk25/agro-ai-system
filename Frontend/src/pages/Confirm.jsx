@@ -21,10 +21,13 @@ import { Footer } from "@/components/Footer";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { CropIllustration } from "@/components/CropIcons";
 import { AudioSpeakerButton } from "@/components/VoiceButtons";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatConfirmSpeech } from "@/utils/voiceHelpers";
 import { confirmMandi } from "@/services/api";
 
 export default function Confirm() {
   const navigate = useNavigate();
+  const { lang } = useLanguage();
   const [formData, setFormData] = useState(null);
   const [selectedMandi, setSelectedMandi] = useState(null);
   const [mandiMeta, setMandiMeta] = useState(null);
@@ -91,7 +94,8 @@ export default function Confirm() {
     );
   }
 
-  const confirmVoiceSummary = `${selectedMandi.mandiName} mandi, ${selectedMandi.distanceKm} kilometers from ${formData.village}. Commodity ${formData.commodity}, ${formData.quantity} quintals. Estimated net profit ${selectedMandi.netProfit} rupees.`;
+  const confirmVoiceSummary = formatConfirmSpeech(selectedMandi, formData, lang);
+  const confirmEnglishSummary = `${selectedMandi.mandiName} mandi, ${selectedMandi.distanceKm} kilometers from ${formData.village}. Commodity ${formData.commodity}, ${formData.quantity} quintals. Estimated net profit ${selectedMandi.netProfit} rupees.`;
 
   // Confirmed State
   if (isConfirmed) {
@@ -366,6 +370,7 @@ export default function Confirm() {
                 variant="yellow"
                 size={34}
                 text={confirmVoiceSummary}
+                englishText={confirmEnglishSummary}
               />
             </div>
 
@@ -435,7 +440,7 @@ export default function Confirm() {
                         </p>
                       </div>
                     </div>
-                    <AudioSpeakerButton size={30} text={confirmVoiceSummary} />
+                    <AudioSpeakerButton size={30} text={confirmVoiceSummary} englishText={confirmEnglishSummary} />
                   </div>
 
                   <div style={{ padding: "18px 22px" }}>
