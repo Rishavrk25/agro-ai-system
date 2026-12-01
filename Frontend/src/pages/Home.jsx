@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Store, TrendingUp } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   MandiShopIcon,
   ProfitChartIcon,
@@ -12,7 +12,7 @@ import {
 import { HeroSpeakCircle } from "@/components/VoiceButtons";
 
 export default function Home() {
-  const { lang, setLang, t, startVoiceInput, speakText } = useLanguage();
+  const { t, startVoiceInput, speakText } = useLanguage();
   const navigate = useNavigate();
 
   const handleHeroVoice = () => {
@@ -67,48 +67,6 @@ export default function Home() {
       <Header />
 
       <main style={{ flex: 1 }}>
-        {/* Language Pill Selector Strip */}
-        <section style={{ padding: "18px 0", background: "#f7f4eb" }}>
-          <div className="container">
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "12px",
-              }}
-            >
-              {LANGUAGES.map((l) => {
-                const active = lang === l.code;
-                return (
-                  <button
-                    key={l.code}
-                    type="button"
-                    onClick={() => setLang(l.code)}
-                    style={{
-                      padding: "8px 18px",
-                      borderRadius: "999px",
-                      border: active ? "1.5px solid #165e26" : "1.5px solid #ddd6c5",
-                      background: active ? "#165e26" : "#fffdf8",
-                      color: active ? "#ffffff" : "#1f2937",
-                      fontSize: "13.5px",
-                      fontWeight: active ? 700 : 600,
-                      cursor: "pointer",
-                      boxShadow: active
-                        ? "0 3px 10px rgba(22, 94, 38, 0.25)"
-                        : "0 1px 3px rgba(0,0,0,0.04)",
-                      transition: "all 0.15s ease",
-                    }}
-                  >
-                    {l.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
         {/* Real Farm Photo Hero Banner */}
         <section
           style={{
